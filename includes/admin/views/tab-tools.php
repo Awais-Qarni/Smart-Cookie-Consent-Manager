@@ -39,6 +39,23 @@ defined( 'ABSPATH' ) || exit;
 	</form>
 </div>
 
+<div class="sccm-panel" id="sccm-move-records">
+	<h2><?php esc_html_e( 'Keep consent records when a copy replaces this website', 'smart-cookie-consent-manager' ); ?></h2>
+	<p><?php esc_html_e( 'Copying a staging site over the live site also copies its database, so the consent records the live site collected in the meantime would be lost. To keep them:', 'smart-cookie-consent-manager' ); ?></p>
+	<ol>
+		<li><?php esc_html_e( 'On the live site, just before the copy: Consent Records → Export CSV (all records).', 'smart-cookie-consent-manager' ); ?></li>
+		<li><?php esc_html_e( 'Copy staging to live.', 'smart-cookie-consent-manager' ); ?></li>
+		<li><?php esc_html_e( 'On the live site: import that file here. Records already here are skipped, so nothing is doubled.', 'smart-cookie-consent-manager' ); ?></li>
+	</ol>
+	<p class="description"><?php esc_html_e( 'If your host lets you choose which database tables to copy, you can instead leave out the table ending in sccm_consent_log.', 'smart-cookie-consent-manager' ); ?></p>
+	<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sccm-import">
+		<?php SCCM_Admin::action_fields( 'import_log' ); ?>
+		<p><label for="sccm-import-log"><?php esc_html_e( 'Consent records file (.csv)', 'smart-cookie-consent-manager' ); ?></label><br>
+			<input type="file" id="sccm-import-log" name="import_file" accept=".csv,text/csv" required></p>
+		<button class="button"><?php esc_html_e( 'Import consent records', 'smart-cookie-consent-manager' ); ?></button>
+	</form>
+</div>
+
 <div class="sccm-panel">
 	<h2><?php esc_html_e( 'Uninstall', 'smart-cookie-consent-manager' ); ?></h2>
 	<?php SCCM_Admin::form_open( 'tools' ); ?>

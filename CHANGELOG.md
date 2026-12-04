@@ -2,6 +2,10 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.5.2] - 2026-12-04
+### Added
+- **Import consent records** (Tools → "Keep consent records when a copy replaces this website"). Copying a staging site over the live site also copies its database, so the records the live site collected in the meantime were lost. Export them on the live site just before the copy (Consent Records → Export CSV), import the file afterwards: every value is checked, records already there (same consent ID, time and choice) are skipped, so nothing is doubled. The Tools tab also says that hosts which copy selected tables can leave out the `sccm_consent_log` table.
+
 ## [1.5.1] - 2026-11-25
 ### Fixed
 - Found by the first live scan with 1.5.0: GTranslate was named "Not loaded by your website", because its plugin loads the service from the site's own script (`/wp-content/plugins/gtranslate/js/float.js`), so no page names the service itself. A library service can now name its WordPress plugin; when that plugin is active, the website loads the service.

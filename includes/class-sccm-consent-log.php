@@ -188,6 +188,97 @@ class SCCM_Consent_Log {
 	}
 
 	/**
+	 * Add the records of a CSV export (stream_csv()) to this site: for example the records a live
+	 * site collected while a staging copy was changed, before staging is copied over live. Records
+	 * that are already here (same consent ID, time and choice) are skipped, so the same file can be
+	 * imported twice. Every value is checked like a visitor's record; the IP is kept as exported
+	 * (it was already shortened or coded by the settings of the site that stored it).
+	 *
+	 * @param string $file Path of the CSV file.
+	 * @return array|WP_Error array( added, skipped, invalid ).
+	 */
+	public static function import_csv( $file ) {
+		global $wpdb;
+
+		$in = fopen( $file, 'r' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+		if ( ! $in ) {
+			return new WP_Error( 'sccm_import_read', __( 'The file could not be read.', 'smart-cookie-consent-manager' ) );
+		}
+		$head = fgetcsv( $in, 0, ',', '"', '\\' );
+		if ( is_array( $head ) && isset( $head[0] ) ) {
+			$head[0] = preg_replace( '/^\xEF\xBB\xBF/', '', (string) $head[0] ); // Byte order mark (file saved by a spreadsheet).
+		}
+		$need = array( 'consent_id', 'date_time_utc', 'choice', 'categories', 'gpc', 'banner_version', 'url', 'ip', 'user_agent' );
+		$cols = is_array( $head ) ? array_flip( array_map( 'trim', $head ) ) : array();
+		if ( array_diff( $need, array_keys( $cols ) ) ) {
+			fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			return new WP_Error( 'sccm_import_format', __( 'This is not a consent records export of this plugin (Consent Records → Export CSV).', 'smart-cookie-consent-manager' ) );
+		}
+		if ( ! self::table_exists() ) {
+			SCCM_Install::create_tables();
+		}
+
+		$out = array( 'added' => 0, 'skipped' => 0, 'invalid' => 0 );
+		while ( false !== ( $line = fgetcsv( $in, 0, ',', '"', '\\' ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition, WordPress.CodeAnalysis.AssignmentInCondition
+			if ( array( null ) === $line ) {
+				continue; // Empty line.
+			}
+			$get = function ( $key ) use ( $line, $cols ) {
+				$value = isset( $line[ $cols[ $key ] ] ) ? (string) $line[ $cols[ $key ] ] : '';
+				// Undo csv_cell(): a leading quote added so spreadsheets do not run the value.
+				return preg_match( "/^'[=+\\-@\\t\\r]/", $value ) ? substr( $value, 1 ) : $value;
+			};
+			$row = self::import_row( $get );
+			if ( ! $row ) {
+				++$out['invalid'];
+				continue;
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$exists = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE consent_id = %s AND created_at = %s AND choice = %s LIMIT 1', self::table(), $row['consent_id'], $row['created_at'], $row['choice'] ) );
+			if ( $exists ) {
+				++$out['skipped'];
+				continue;
+			}
+			$wpdb->insert( self::table(), $row ) ? ++$out['added'] : ++$out['invalid']; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+		fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		return $out;
+	}
+
+	/**
+	 * One checked record from an import line, or null when a value is not valid.
+	 *
+	 * @param callable $get Returns the value of a column.
+	 * @return array|null
+	 */
+	private static function import_row( callable $get ) {
+		$consent_id = strtolower( trim( $get( 'consent_id' ) ) );
+		$choice     = trim( $get( 'choice' ) );
+		$time       = trim( $get( 'date_time_utc' ) );
+		if ( ! preg_match( '/^[a-f0-9-]{16,64}$/', $consent_id ) || ! in_array( $choice, self::CHOICES, true ) || ! preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $time ) ) {
+			return null;
+		}
+		$categories = array( 'necessary' );
+		foreach ( explode( ',', $get( 'categories' ) ) as $cat ) {
+			$cat = trim( $cat );
+			if ( SCCM_Categories::is_optional( $cat ) && ! in_array( $cat, $categories, true ) ) {
+				$categories[] = $cat;
+			}
+		}
+		return array(
+			'consent_id'      => $consent_id,
+			'choice'          => $choice,
+			'categories'      => implode( ',', $categories ),
+			'gpc'             => in_array( strtolower( trim( $get( 'gpc' ) ) ), array( 'yes', '1' ), true ) ? 1 : 0,
+			'consent_version' => max( 1, absint( $get( 'banner_version' ) ) ),
+			'url'             => self::clean_url( $get( 'url' ) ),
+			'ip'              => mb_substr( sanitize_text_field( $get( 'ip' ) ), 0, 100 ),
+			'user_agent'      => mb_substr( sanitize_text_field( $get( 'user_agent' ) ), 0, 255 ),
+			'created_at'      => $time,
+		);
+	}
+
+	/**
 	 * Delete records older than N months.
 	 *
 	 * @param int $months Months to keep (0 = keep everything).

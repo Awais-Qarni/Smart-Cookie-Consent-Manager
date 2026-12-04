@@ -505,6 +505,22 @@ wp('eval', `foreach ( ${JSON.stringify(extra)} as $id ) { wp_delete_post( $id, t
 	const found = await page.textContent('.sccm-table-admin tbody');
 	await page.goto(admin('records') + '&search=192.0.2.7');
 	check('R2 search by IP address finds the record of a shortened IP (203.0.113.***); another network finds nothing', found.includes('12121212-3434') && found.includes('203.0.113.***') && /No consent records/.test(await page.textContent('.sccm-table-admin tbody')));
+	// Records survive a staging copy: export on "live", records lost, import the file back.
+	await page.goto(admin('records'));
+	const [logDownload] = await Promise.all([page.waitForEvent('download'), page.click('button:has-text("Export CSV")')]);
+	const logFile = CONTENT + '/sccm-import-log.csv';
+	fs.copyFileSync(await logDownload.path(), logFile);
+	const countLog = () => parseInt(wp('eval', `global $wpdb; echo (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . SCCM_Consent_Log::table() );`), 10);
+	const exportedCount = countLog();
+	wp('eval', `SCCM_Consent_Log::delete_all();`);
+	await page.goto(admin('tools'));
+	await page.setInputFiles('#sccm-import-log', logFile);
+	await Promise.all([page.waitForNavigation(), page.click('button:has-text("Import consent records")')]);
+	const firstNotice = await page.textContent('.notice');
+	await page.setInputFiles('#sccm-import-log', logFile);
+	await Promise.all([page.waitForNavigation(), page.click('button:has-text("Import consent records")')]);
+	check('T4 consent records: an export imports back after they were lost; importing it again doubles nothing', exportedCount > 0 && countLog() === exportedCount && new RegExp(`${exportedCount} added`).test(firstNotice) && new RegExp(`0 added, ${exportedCount} were already here`).test(await page.textContent('.notice')), `${exportedCount} | ${firstNotice}`);
+	fs.rmSync(logFile, { force: true });
 	wp('eval', `SCCM_Consent_Log::delete_all();`);
 
 	await page.goto(admin('tools'));
@@ -548,7 +564,7 @@ wp('eval', `foreach ( ${JSON.stringify(extra)} as $id ) { wp_delete_post( $id, t
 	check('X4 a Subscriber cannot open the plugin screens', pageRes.status() === 403 || /not allowed|Sorry/.test(await sub.content()));
 	// Nonces the Subscriber could create for themselves (worst case: a leaked/obtained nonce).
 	const subId = wp('eval', `echo get_user_by( 'login', 'sccm_sub' )->ID;`);
-	const nonces = JSON.parse(wp('eval', `wp_set_current_user( ${subId} ); $n = array(); foreach ( array( 'sccm_save', 'sccm_reset_settings', 'sccm_delete_log', 'sccm_export_log', 'sccm_import_settings', 'sccm_test_record', 'sccm_browser_scan' ) as $a ) { $n[ $a ] = wp_create_nonce( $a ); } echo wp_json_encode( $n );`));
+	const nonces = JSON.parse(wp('eval', `wp_set_current_user( ${subId} ); $n = array(); foreach ( array( 'sccm_save', 'sccm_reset_settings', 'sccm_delete_log', 'sccm_export_log', 'sccm_import_settings', 'sccm_import_log', 'sccm_test_record', 'sccm_browser_scan' ) as $a ) { $n[ $a ] = wp_create_nonce( $a ); } echo wp_json_encode( $n );`));
 	const before = JSON.stringify(option());
 	const post = (form) => sub.request.post(`${BASE}/wp-admin/admin-post.php`, { form, maxRedirects: 0 });
 	const results = [
@@ -556,6 +572,7 @@ wp('eval', `foreach ( ${JSON.stringify(extra)} as $id ) { wp_delete_post( $id, t
 		(await post({ action: 'sccm_reset_settings', _wpnonce: nonces.sccm_reset_settings })).status(),
 		(await post({ action: 'sccm_delete_log', _wpnonce: nonces.sccm_delete_log })).status(),
 		(await post({ action: 'sccm_export_log', _wpnonce: nonces.sccm_export_log })).status(),
+		(await post({ action: 'sccm_import_log', _wpnonce: nonces.sccm_import_log })).status(),
 		(await post({ action: 'sccm_test_record', _wpnonce: nonces.sccm_test_record })).status()
 	];
 	check('X4 Subscriber: every admin action is refused (403) and settings are unchanged', results.every((code) => code === 403) && JSON.stringify(option()) === before, results.join(','));

@@ -26,7 +26,7 @@ class SCCM_Admin {
 		add_filter( 'plugin_action_links_' . SCCM_BASENAME, array( __CLASS__, 'action_links' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
 
-		$actions = array( 'save', 'cookie_save', 'cookie_delete', 'cookie_status', 'ignore_all', 'add_service', 'scan_now', 'send_digest', 'send_report', 'send_test_email', 'export_log', 'purge_log', 'delete_log', 'export_settings', 'import_settings', 'bump_version', 'create_policy_page', 'reset_settings', 'test_record' );
+		$actions = array( 'save', 'cookie_save', 'cookie_delete', 'cookie_status', 'ignore_all', 'add_service', 'scan_now', 'send_digest', 'send_report', 'send_test_email', 'export_log', 'import_log', 'purge_log', 'delete_log', 'export_settings', 'import_settings', 'bump_version', 'create_policy_page', 'reset_settings', 'test_record' );
 		foreach ( $actions as $action ) {
 			add_action( 'admin_post_sccm_' . $action, array( __CLASS__, 'handle_' . $action ) );
 		}
@@ -905,6 +905,24 @@ class SCCM_Admin {
 		header( 'Content-Disposition: attachment; filename=consent-log-' . gmdate( 'Y-m-d' ) . '.csv' );
 		SCCM_Consent_Log::stream_csv( $args );
 		exit;
+	}
+
+	/**
+	 * Add consent records from a CSV export (upload), e.g. from the live site before a staging
+	 * copy replaces it. Records already here are skipped.
+	 */
+	public static function handle_import_log() {
+		self::require_cap();
+		check_admin_referer( 'sccm_import_log' );
+		if ( empty( $_FILES['import_file']['tmp_name'] ) || ! is_uploaded_file( $_FILES['import_file']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			self::back( 'tools', __( 'Please choose a file.', 'smart-cookie-consent-manager' ), true );
+		}
+		$result = SCCM_Consent_Log::import_csv( $_FILES['import_file']['tmp_name'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		if ( is_wp_error( $result ) ) {
+			self::back( 'tools', $result->get_error_message(), true );
+		}
+		/* translators: 1: records added, 2: records already here, 3: lines not valid */
+		self::back( 'tools', sprintf( __( 'Consent records imported: %1$d added, %2$d were already here, %3$d not valid.', 'smart-cookie-consent-manager' ), $result['added'], $result['skipped'], $result['invalid'] ), $result['invalid'] > 0 && ! $result['added'] && ! $result['skipped'] );
 	}
 
 	/**

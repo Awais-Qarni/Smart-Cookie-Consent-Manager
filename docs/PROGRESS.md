@@ -7,13 +7,27 @@ Anyone (human or AI) continuing the work should start from the latest "Next".
 
 ## Current status
 
-- **Version:** 1.5.1 (1.5.1 is live on the owner's production site, WP Engine + NitroPack)
+- **Version:** 1.5.2 (1.5.1 is live on the owner's production site, WP Engine + NitroPack)
 - **Branch:** `feature/v1-build`, merged into `main` by pull request
 - **Phase:** 5b done (see `ROADMAP.md`); 1.3.0 admin redesign after production feedback
-- **Last updated:** 2026-11-25 (session 16)
-- **Tests:** unit 33, WP-CLI 256, visitor e2e 116, admin e2e 130, all passing on **MySQL 8.4
+- **Last updated:** 2026-12-04 (session 17)
+- **Tests:** unit 33, WP-CLI 262, visitor e2e 116, admin e2e 131, all passing on **MySQL 8.4
   and MariaDB 11.4**, no PHP notices under WP_DEBUG; WordPress.org
   Plugin Check clean on the release files except the requested `mailto:` Author URI
+
+---
+
+## 2026-12-04 — Session 17 (1.5.2: import consent records)
+
+**Why:** the owner changes a staging copy and will copy it over live; consent records collected on
+live in the meantime would be lost.
+
+**Done:** `SCCM_Consent_Log::import_csv()` / `import_row()` read the CSV export (checked like
+visitor records, duplicates by consent ID + time + choice skipped, `csv_cell()` quote undone);
+`handle_import_log` + Tools panel with the 3 steps. Tests: WP-CLI 262 (import), admin e2e 131 (T4
+export → lost → import twice; X4 Subscriber 403).
+
+**Next:** owner deploys 1.5.2 on live; before the staging push: export records on live, push, import.
 
 ---
 

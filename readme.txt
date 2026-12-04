@@ -4,7 +4,7 @@ Tags: cookie consent, gdpr, cookie banner, consent mode, gpc
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,9 @@ Use the floating button, the [sccm_cookie_settings] shortcode, or a menu link to
 Use `<script type="text/plain" data-sccm-category="analytics">…</script>`.
 
 == Changelog ==
+
+= 1.5.2 =
+* New: import consent records (Tools). Keeps the records a live site collected while a staging copy was changed: export them before copying staging over live, import them afterwards; records already there are skipped.
 
 = 1.5.1 =
 * Fixed: a service that a WordPress plugin loads from its own script (GTranslate) was reported as "not loaded by your website".
