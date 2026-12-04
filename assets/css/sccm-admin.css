@@ -679,6 +679,49 @@
 	margin: 12px 0 20px;
 }
 
+/* Destructive buttons stay red ("Delete all consent records", "Reset settings to defaults"). */
+.sccm-admin .button.button-link-delete {
+	border-color: #b32d2e;
+	color: #b32d2e;
+}
+
+.sccm-admin .button.button-link-delete:hover,
+.sccm-admin .button.button-link-delete:focus {
+	background: #b32d2e;
+	border-color: #b32d2e;
+	color: #fff;
+}
+
+.sccm-admin .sccm-search {
+	min-width: 260px;
+}
+
+.sccm-tools-link {
+	display: inline-block;
+	margin: 0 0 12px 4px;
+}
+
+.sccm-import-log {
+	margin-top: 16px;
+	max-width: 900px;
+}
+
+.sccm-import-log caption {
+	font-weight: 600;
+	padding: 0 0 6px;
+	text-align: left;
+}
+
+/* A small "more about this" fold inside a panel (Tools). */
+.sccm-details {
+	margin-top: 16px;
+}
+
+.sccm-details > summary {
+	color: #2271b1;
+	cursor: pointer;
+}
+
 .sccm-filters {
 	align-items: center;
 	display: flex;

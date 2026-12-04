@@ -2,6 +2,28 @@
 
 All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.5.2] - 2026-12-04
+### Added
+- **Export / import consent records** (Tools, next to Export / import settings), for any case in
+  which records would otherwise be lost: moving the website, restoring a backup, replacing it
+  with a copy. Records are evidence, so the import:
+  - checks every value like a visitor's record and leaves out (and counts) lines that are not valid;
+  - skips records already there (same consent ID, time and choice), so nothing is doubled;
+  - applies this website's privacy settings: full IP addresses are saved as set, records older
+    than the retention period are not imported;
+  - stores each record exactly as it was given (same date, choice, categories and page, also
+    when the page was on another domain);
+  - stores in batches, so large files import in seconds also on hosts with a slow database;
+  - keeps a trace for the site owner: Tools lists the last 10 imports (when, who, file, result);
+    new action `sccm_records_imported`.
+### Improved
+- Consent Records: "Delete records older than the retention period now" asks first; delete buttons are red;
+  Export CSV is disabled when there is nothing to export; the search box shows its whole hint;
+  a link to export / import all records in Tools.
+- Export file names say which website they are from (`consent-records-<site>-<date>.csv`,
+  `cookie-consent-settings-<site>-<date>.json`); large exports get more time.
+- Help, README and docs updated (stale mentions of visitor scanning removed).
+
 ## [1.5.1] - 2026-11-25
 ### Fixed
 - Found by the first live scan with 1.5.0: GTranslate was named "Not loaded by your website", because its plugin loads the service from the site's own script (`/wp-content/plugins/gtranslate/js/float.js`), so no page names the service itself. A library service can now name its WordPress plugin; when that plugin is active, the website loads the service.

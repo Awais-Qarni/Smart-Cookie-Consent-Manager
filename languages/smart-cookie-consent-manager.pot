@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Smart Cookie Consent Manager 1.5.1\n"
+"Project-Id-Version: Smart Cookie Consent Manager 1.5.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/claude things\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-25T18:30:22+00:00\n"
+"POT-Creation-Date: 2026-12-04T16:51:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smart-cookie-consent-manager\n"
@@ -61,7 +61,7 @@ msgstr ""
 #: includes/admin/class-sccm-admin.php:49
 #: includes/admin/class-sccm-admin.php:185
 #: includes/admin/views/tab-help.php:163
-#: includes/admin/views/tab-records.php:229
+#: includes/admin/views/tab-records.php:232
 msgid "Settings"
 msgstr ""
 
@@ -77,7 +77,7 @@ msgstr ""
 
 #: includes/admin/class-sccm-admin.php:52
 #: includes/admin/views/tab-dashboard.php:267
-#: includes/admin/views/tab-tools.php:60
+#: includes/admin/views/tab-tools.php:114
 msgid "Help"
 msgstr ""
 
@@ -320,54 +320,79 @@ msgstr ""
 msgid "Visitor route (admin-ajax.php) from the server: HTTP %1$d, %2$s. A password-protected staging site or a firewall that blocks requests from the server itself can cause this test to fail even when visitors get through."
 msgstr ""
 
+#: includes/admin/class-sccm-admin.php:926
+#: includes/admin/class-sccm-admin.php:1019
+msgid "Please choose a file."
+msgstr ""
+
+#. translators: 1: records added, 2: records that were already here
+#: includes/admin/class-sccm-admin.php:956
+#, php-format
+msgid "Consent records imported: %1$d added, %2$d were already here."
+msgstr ""
+
+#. translators: %d: number of records
+#: includes/admin/class-sccm-admin.php:959
+#, php-format
+msgid "%d were older than your retention period and were not imported."
+msgstr ""
+
+#. translators: %d: number of lines
+#: includes/admin/class-sccm-admin.php:963
+#, php-format
+msgid "%d line(s) were not valid and were left out."
+msgstr ""
+
+#. translators: %s: size, e.g. 64 MB
+#: includes/admin/class-sccm-admin.php:975
+#, php-format
+msgid "The file is larger than your server accepts (%s). Ask your host to raise the upload limit, or export a shorter period from Consent Records (date filter) and import the files one by one."
+msgstr ""
+
 #. translators: %d: rows
-#: includes/admin/class-sccm-admin.php:918
+#: includes/admin/class-sccm-admin.php:986
 #, php-format
 msgid "%d old record(s) deleted."
 msgstr ""
 
-#: includes/admin/class-sccm-admin.php:928
+#: includes/admin/class-sccm-admin.php:996
 msgid "All consent records deleted."
 msgstr ""
 
-#: includes/admin/class-sccm-admin.php:951
-msgid "Please choose a file."
-msgstr ""
-
-#: includes/admin/class-sccm-admin.php:955
+#: includes/admin/class-sccm-admin.php:1023
 msgid "This file is too big for a settings export (more than 2 MB)."
 msgstr ""
 
-#: includes/admin/class-sccm-admin.php:962
+#: includes/admin/class-sccm-admin.php:1030
 msgid "Settings imported."
 msgstr ""
 
 #. translators: %d: version
-#: includes/admin/class-sccm-admin.php:973
+#: includes/admin/class-sccm-admin.php:1041
 #, php-format
 msgid "Banner version is now %d. Every visitor will be asked again. Supported page caches are cleared automatically; clear any other cache or CDN yourself."
 msgstr ""
 
 #. translators: %s: page title
-#: includes/admin/class-sccm-admin.php:986
+#: includes/admin/class-sccm-admin.php:1054
 #, php-format
 msgid "Your existing Cookie Policy page \"%s\" was found and linked in the banner. No new page was created."
 msgstr ""
 
-#: includes/admin/class-sccm-admin.php:990
+#: includes/admin/class-sccm-admin.php:1058
 #: includes/class-sccm-settings.php:153
 msgid "Cookie Policy"
 msgstr ""
 
-#: includes/admin/class-sccm-admin.php:991
+#: includes/admin/class-sccm-admin.php:1059
 msgid "This page explains which cookies this website uses and why. You can change your choice at any time."
 msgstr ""
 
-#: includes/admin/class-sccm-admin.php:1001
+#: includes/admin/class-sccm-admin.php:1069
 msgid "Cookie Policy page created and linked in the banner."
 msgstr ""
 
-#: includes/admin/class-sccm-admin.php:1014
+#: includes/admin/class-sccm-admin.php:1082
 msgid "Settings reset to defaults."
 msgstr ""
 
@@ -795,7 +820,7 @@ msgstr ""
 #: includes/admin/views/tab-cookies.php:58
 #: includes/admin/views/tab-cookies.php:129
 #: includes/admin/views/tab-cookies.php:312
-#: includes/admin/views/tab-help.php:303
+#: includes/admin/views/tab-help.php:304
 #: includes/admin/views/tab-settings.php:118
 #: includes/admin/views/tab-settings.php:142
 msgid "Category"
@@ -842,7 +867,7 @@ msgid "Shown to visitors"
 msgstr ""
 
 #: includes/admin/views/tab-cookies.php:80
-#: includes/admin/views/tab-help.php:304
+#: includes/admin/views/tab-help.php:305
 #: includes/class-sccm-scanner.php:1468
 msgid "Needs review"
 msgstr ""
@@ -965,6 +990,7 @@ msgstr ""
 
 #: includes/admin/views/tab-cookies.php:219
 #: includes/admin/views/tab-cookies.php:230
+#: includes/admin/views/tab-tools.php:65
 msgid "Added"
 msgstr ""
 
@@ -1279,7 +1305,7 @@ msgstr ""
 
 #: includes/admin/views/tab-dashboard.php:243
 #: includes/admin/views/tab-help.php:172
-#: includes/admin/views/tab-help.php:306
+#: includes/admin/views/tab-help.php:307
 msgid "Google Consent Mode"
 msgstr ""
 
@@ -1294,10 +1320,10 @@ msgstr ""
 #. translators: %s: date
 #: includes/admin/views/tab-dashboard.php:246
 #: includes/admin/views/tab-help.php:47
-#: includes/admin/views/tab-help.php:302
+#: includes/admin/views/tab-help.php:303
 #: includes/admin/views/tab-records.php:43
 #: includes/admin/views/tab-records.php:142
-#: includes/admin/views/tab-records.php:179
+#: includes/admin/views/tab-records.php:180
 #: includes/class-sccm-report.php:787
 #: includes/class-sccm-settings.php:162
 msgid "Banner version"
@@ -1478,7 +1504,7 @@ msgid "Needs your review"
 msgstr ""
 
 #: includes/admin/views/tab-help.php:130
-msgid "Cookies the scan found but could not recognise. Nothing is shown to visitors until you decide. \"Only found in your browser\" means none of your pages set it during the scan: it probably comes from your admin tools or a browser extension."
+msgid "Cookies the scan found but could not recognise. Nothing is shown to visitors until you decide."
 msgstr ""
 
 #: includes/admin/views/tab-help.php:131
@@ -1703,11 +1729,11 @@ msgid "Export CSV"
 msgstr ""
 
 #: includes/admin/views/tab-help.php:192
-msgid "Downloads the records with your current filters as a spreadsheet file, for audits."
+msgid "Downloads the records with your current filters as a spreadsheet file, for audits. To move all records to another copy of the website, use Tools."
 msgstr ""
 
 #: includes/admin/views/tab-help.php:193
-#: includes/admin/views/tab-records.php:237
+#: includes/admin/views/tab-records.php:240
 msgid "Test record saving"
 msgstr ""
 
@@ -1733,7 +1759,8 @@ msgid "Starts a new banner version: everyone sees the banner again, for example 
 msgstr ""
 
 #: includes/admin/views/tab-help.php:206
-msgid "Export / Import settings"
+#: includes/admin/views/tab-tools.php:27
+msgid "Export / import settings"
 msgstr ""
 
 #: includes/admin/views/tab-help.php:206
@@ -1741,244 +1768,253 @@ msgid "Copies all settings and your cookie list to a file, so you can use the sa
 msgstr ""
 
 #: includes/admin/views/tab-help.php:207
-#: includes/admin/views/tab-tools.php:46
-msgid "Delete all data when the plugin is deleted"
+#: includes/admin/views/tab-tools.php:43
+msgid "Export / import consent records"
 msgstr ""
 
 #: includes/admin/views/tab-help.php:207
+msgid "Copies every consent record to a file, and adds the records of such a file to this website, for example after moving the website, restoring a backup or replacing it with a copy. Records already here are skipped, this website's IP and retention settings apply, and records are stored exactly as they were given. Tools lists the recent imports."
+msgstr ""
+
+#: includes/admin/views/tab-help.php:208
+#: includes/admin/views/tab-tools.php:100
+msgid "Delete all data when the plugin is deleted"
+msgstr ""
+
+#: includes/admin/views/tab-help.php:208
 msgid "Off by default, so your consent records survive. Turn it on only for a clean removal."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:208
-#: includes/admin/views/tab-tools.php:51
+#: includes/admin/views/tab-help.php:209
+#: includes/admin/views/tab-tools.php:105
 msgid "Reset settings to defaults"
 msgstr ""
 
-#: includes/admin/views/tab-help.php:208
+#: includes/admin/views/tab-help.php:209
 msgid "Puts every setting back to how it was at the start. Your cookie list and records are kept."
 msgstr ""
 
 #. translators: %d: current banner version
-#: includes/admin/views/tab-help.php:220
+#: includes/admin/views/tab-help.php:221
 #, php-format
 msgid "Your current banner version is %d."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:222
+#: includes/admin/views/tab-help.php:223
 msgid "The banner version is a number that goes up by one every time visitors must be asked again: when a new cookie joins the list or a cookie changes category (with \"Ask again when the cookie list changes\" on), or when you click \"Ask all visitors again\" in Tools. A visitor whose choice has an older version sees the banner again on their next visit."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:224
+#: includes/admin/views/tab-help.php:225
 msgid "To match a visitor's choice to the cookie list they agreed to:"
 msgstr ""
 
-#: includes/admin/views/tab-help.php:226
+#: includes/admin/views/tab-help.php:227
 msgid "The visitor opens the cookie settings → About tab: it shows their consent ID and banner version."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:227
+#: includes/admin/views/tab-help.php:228
 msgid "Paste the consent ID in Consent Records: the record shows the same banner version."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:228
+#: includes/admin/views/tab-help.php:229
 msgid "The banner version box at the top of Consent Records says when that version started and why. Records marked \"older\" were given before the latest change."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:230
+#: includes/admin/views/tab-help.php:231
 msgid "The CSV export has the same number in its banner_version column. Versions from before plugin version 1.3.0 have no start date."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:235
+#: includes/admin/views/tab-help.php:236
 msgid "Use these in pages, posts, widgets or menus. No coding needed."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:239
+#: includes/admin/views/tab-help.php:240
 msgid "The cookie list, grouped by category, as on the Cookie Policy page. It updates itself."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:240
+#: includes/admin/views/tab-help.php:241
 msgid "Also shows categories that have no cookies yet."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:241
+#: includes/admin/views/tab-help.php:242
 msgid "A link that opens the cookie settings window."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:242
+#: includes/admin/views/tab-help.php:243
 msgid "The same as a button, with your own text (style=\"link\" or style=\"button\")."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:243
+#: includes/admin/views/tab-help.php:244
 msgid "As the address of any link, for example a menu item (Appearance → Menus → Custom link): opens the cookie settings window."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:251
+#: includes/admin/views/tab-help.php:252
 msgid "Run your own code only after consent"
 msgstr ""
 
-#: includes/admin/views/tab-help.php:255
+#: includes/admin/views/tab-help.php:256
 msgid "Runs only after Statistics consent. Categories: functional (Preferences), analytics (Statistics), marketing (Marketing)."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:256
+#: includes/admin/views/tab-help.php:257
 msgid "An external script, loaded after Marketing consent."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:257
+#: includes/admin/views/tab-help.php:258
 msgid "A frame (video, map…) loaded after consent; a placeholder with a \"load\" button is shown before."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:258
+#: includes/admin/views/tab-help.php:259
 msgid "On any tag: the automatic blocking leaves it alone."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:262
+#: includes/admin/views/tab-help.php:263
 msgid "JavaScript"
 msgstr ""
 
-#: includes/admin/views/tab-help.php:266
+#: includes/admin/views/tab-help.php:267
 msgid "True if the visitor allowed this category, false if not."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:267
+#: includes/admin/views/tab-help.php:268
 msgid "The visitor's choice: consent ID (id), banner version (v), time (t), categories (c), method (m); null before a choice."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:268
+#: includes/admin/views/tab-help.php:269
 msgid "Opens the cookie settings window (optional tab: 'details' or 'about')."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:269
+#: includes/admin/views/tab-help.php:270
 msgid "Runs the moment a visitor makes or changes their choice, e.g. to start a tool without reloading the page."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:270
+#: includes/admin/views/tab-help.php:271
 msgid "For Google Tag Manager triggers, with sccm_categories, sccm_method and sccm_consent_id."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:274
+#: includes/admin/views/tab-help.php:275
 msgid "PHP filters and actions (for example sccm_services to add your own service, sccm_client_ip behind a proxy, sccm_cache_purged to clear a CDN) are described in docs/HOOKS.md in the plugin's repository."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:282
+#: includes/admin/views/tab-help.php:283
 msgid "I do not see the banner on my website."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:282
+#: includes/admin/views/tab-help.php:283
 msgid "You probably made a choice already: use Preview banner on the Dashboard, or open the website in a private window. Check that the banner is switched on. After an update or a settings change, clear your page cache and CDN once."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:283
+#: includes/admin/views/tab-help.php:284
 msgid "Consent Records stay empty."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:283
+#: includes/admin/views/tab-help.php:284
 msgid "Records must be switched on (Settings → Consent records). Click \"Test record saving\" in Consent Records: it shows whether a firewall or security plugin blocks the records. Old cached pages still carry the old script, so clear the page cache."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:284
+#: includes/admin/views/tab-help.php:285
 msgid "\"The scan could not finish\" with a reason."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:284
+#: includes/admin/views/tab-help.php:285
 msgid "\"Your login or this page has expired\": reload the page. \"A security plugin, firewall or the host blocked the request\": allow admin-ajax.php for logged-in administrators. \"The server had an error or ran out of time\": try again; if it repeats, check the PHP error log. Short hiccups are retried automatically."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:285
+#: includes/admin/views/tab-help.php:286
 msgid "The scan report shows \"Not loaded by your website\"."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:285
+#: includes/admin/views/tab-help.php:286
 msgid "These services were seen in your browser during \"Scan now\", but no page of your website and not your Google Tag Manager loads them: they come from a browser extension or another tool, so they are not listed. If your website does use one of them (for example loaded by a plugin's own script), add it under Cookies → Add a cookie yourself → add all cookies of a known service."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:286
+#: includes/admin/views/tab-help.php:287
 msgid "The daily email reports a \"new third-party file\"."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:286
+#: includes/admin/views/tab-help.php:287
 msgid "A script, frame or stylesheet from another website that the plugin does not know. Look at its full address in Cookies → Scan report (details) → Other third-party files. If it tracks visitors, add it under Settings → Your own blocking rules; otherwise there is nothing to do."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:287
+#: includes/admin/views/tab-help.php:288
 msgid "A video or map shows a placeholder instead of the content."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:287
+#: includes/admin/views/tab-help.php:288
 msgid "That is intended: YouTube, Google Maps and similar services set cookies, so they wait until the visitor allows their category (Google Maps and YouTube: Marketing). The placeholder has a button to load the content once."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:288
+#: includes/admin/views/tab-help.php:289
 msgid "How do I test the privacy signal (GPC)?"
 msgstr ""
 
-#: includes/admin/views/tab-help.php:288
+#: includes/admin/views/tab-help.php:289
 msgid "Firefox: Settings → Privacy → \"Tell websites not to sell or share my data\"; Brave sends it by default. Open your website: no banner, the chosen categories stay off, and Consent Records shows a GPC record."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:289
+#: includes/admin/views/tab-help.php:290
 msgid "The Dashboard warns about another consent plugin."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:289
+#: includes/admin/views/tab-help.php:290
 msgid "Two banners would block each other. Deactivate the other plugin once this banner is set up."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:290
+#: includes/admin/views/tab-help.php:291
 msgid "Does the plugin make my website compliant?"
 msgstr ""
 
-#: includes/admin/views/tab-help.php:290
+#: includes/admin/views/tab-help.php:291
 msgid "It gives you the tools: consent before optional cookies, fair choices, proof of consent and a cookie list. Your setup and your privacy policy also matter, so let a privacy professional check them."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:301
-#: includes/admin/views/tab-records.php:175
+#: includes/admin/views/tab-help.php:302
+#: includes/admin/views/tab-records.php:176
 msgid "Consent ID"
 msgstr ""
 
-#: includes/admin/views/tab-help.php:301
+#: includes/admin/views/tab-help.php:302
 msgid "A random code given to a visitor when they first choose. It identifies their choice, not them: it contains no name or email."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:302
+#: includes/admin/views/tab-help.php:303
 msgid "The version of your cookie banner and cookie list a visitor agreed to (see above)."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:303
+#: includes/admin/views/tab-help.php:304
 msgid "Necessary (always on), Preferences, Statistics and Marketing. Visitors can refuse every category except Necessary."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:304
+#: includes/admin/views/tab-help.php:305
 msgid "A cookie the plugin found but could not recognise. Visitors do not see it until you approve it."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:305
+#: includes/admin/views/tab-help.php:306
 msgid "Blocking"
 msgstr ""
 
-#: includes/admin/views/tab-help.php:305
+#: includes/admin/views/tab-help.php:306
 msgid "Keeping a script, video or font from loading until the visitor allows its category."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:306
+#: includes/admin/views/tab-help.php:307
 msgid "Google's way for a website to tell its tags what the visitor allowed. Required for Google Ads in the EEA and the UK."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:307
-#: includes/admin/views/tab-records.php:178
+#: includes/admin/views/tab-help.php:308
+#: includes/admin/views/tab-records.php:179
 msgid "GPC"
 msgstr ""
 
-#: includes/admin/views/tab-help.php:307
+#: includes/admin/views/tab-help.php:308
 msgid "Global Privacy Control: a browser setting that asks websites not to sell or share data. California law requires honouring it."
 msgstr ""
 
-#: includes/admin/views/tab-help.php:308
+#: includes/admin/views/tab-help.php:309
 msgid "Third-party file"
 msgstr ""
 
-#: includes/admin/views/tab-help.php:308
+#: includes/admin/views/tab-help.php:309
 msgid "A script, frame or stylesheet your pages load from another website."
 msgstr ""
 
@@ -2017,7 +2053,7 @@ msgid "current"
 msgstr ""
 
 #: includes/admin/views/tab-records.php:56
-#: includes/admin/views/tab-records.php:197
+#: includes/admin/views/tab-records.php:200
 msgid "older"
 msgstr ""
 
@@ -2065,7 +2101,7 @@ msgid "Consent ID or IP address"
 msgstr ""
 
 #: includes/admin/views/tab-records.php:136
-#: includes/admin/views/tab-records.php:176
+#: includes/admin/views/tab-records.php:177
 msgid "Choice"
 msgstr ""
 
@@ -2097,49 +2133,53 @@ msgstr ""
 msgid "Export CSV (%d records)"
 msgstr ""
 
-#: includes/admin/views/tab-records.php:174
+#: includes/admin/views/tab-records.php:171
+msgid "Export or import all records (Tools) →"
+msgstr ""
+
+#: includes/admin/views/tab-records.php:175
 msgid "Date / time (UTC)"
 msgstr ""
 
-#: includes/admin/views/tab-records.php:177
+#: includes/admin/views/tab-records.php:178
 msgid "Categories"
 msgstr ""
 
-#: includes/admin/views/tab-records.php:180
+#: includes/admin/views/tab-records.php:181
 msgid "Page"
 msgstr ""
 
-#: includes/admin/views/tab-records.php:181
+#: includes/admin/views/tab-records.php:182
 msgid "IP"
 msgstr ""
 
-#: includes/admin/views/tab-records.php:185
+#: includes/admin/views/tab-records.php:186
 msgid "No consent records yet."
 msgstr ""
 
-#: includes/admin/views/tab-records.php:193
+#: includes/admin/views/tab-records.php:196
 msgid "Yes"
 msgstr ""
 
-#: includes/admin/views/tab-records.php:193
+#: includes/admin/views/tab-records.php:196
 msgid "No"
 msgstr ""
 
-#: includes/admin/views/tab-records.php:197
+#: includes/admin/views/tab-records.php:200
 msgid "Agreed to an older banner version: this visitor is asked again on their next visit."
 msgstr ""
 
 #. translators: %s: link to the settings tab
-#: includes/admin/views/tab-records.php:228
+#: includes/admin/views/tab-records.php:231
 #, php-format
 msgid "How long records are kept, and how the IP address is stored, is set in %s."
 msgstr ""
 
-#: includes/admin/views/tab-records.php:241
+#: includes/admin/views/tab-records.php:244
 msgid "Delete records older than the retention period now"
 msgstr ""
 
-#: includes/admin/views/tab-records.php:245
+#: includes/admin/views/tab-records.php:248
 msgid "Delete all consent records"
 msgstr ""
 
@@ -2546,10 +2586,6 @@ msgstr ""
 msgid "no date known"
 msgstr ""
 
-#: includes/admin/views/tab-tools.php:27
-msgid "Use these settings on another website"
-msgstr ""
-
 #: includes/admin/views/tab-tools.php:28
 msgid "Export all settings and the cookie list to a file, then import it on another website that uses this plugin."
 msgstr ""
@@ -2570,16 +2606,98 @@ msgstr ""
 msgid "Import settings"
 msgstr ""
 
-#: includes/admin/views/tab-tools.php:43
+#: includes/admin/views/tab-tools.php:44
+msgid "Export every consent record to a file, and import such a file to add its records to this website. Use it when records would otherwise be lost, for example when you move the website, restore a backup or replace it with a copy."
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:47
+msgid "Export consent records"
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:49
+msgid "Importing… please wait"
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:51
+msgid "Consent records file (.csv)"
+msgstr ""
+
+#. translators: %s: size, e.g. 64 MB
+#: includes/admin/views/tab-tools.php:54
+#, php-format
+msgid "The file from Export consent records (or Consent Records → Export CSV). Largest file your server accepts: %s."
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:55
+msgid "Import consent records"
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:60
+msgid "Recent imports (only administrators see this)"
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:62
+msgid "When"
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:63
+msgid "By"
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:64
+msgid "File"
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:66
+msgid "Already here"
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:67
+msgid "Left out"
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:74
+msgid "a deleted user"
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:78
+msgid "Older than your retention period, or not valid."
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:85
+msgid "How the import treats records"
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:87
+msgid "Records already here (same consent ID, time and choice) are skipped, so importing a file twice doubles nothing."
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:88
+msgid "Every value is checked; lines that are not valid are left out and counted."
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:89
+msgid "This website's privacy settings apply: full IP addresses are saved as set under Settings → Consent records, and records older than the retention period are not imported."
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:90
+msgid "Imported records are stored exactly as they were given: same date, choice, categories and page. The list above shows who imported which file."
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:91
+msgid "To keep the records a website collects while a copy of it is prepared: export just before the copy replaces it, import right after."
+msgstr ""
+
+#: includes/admin/views/tab-tools.php:97
 msgid "Uninstall"
 msgstr ""
 
-#: includes/admin/views/tab-tools.php:46
+#: includes/admin/views/tab-tools.php:100
 msgid "Removes settings, the cookie list and all consent records. Keep this off if you may need the records as evidence."
 msgstr ""
 
 #. translators: %s: link to the Help tab
-#: includes/admin/views/tab-tools.php:59
+#: includes/admin/views/tab-tools.php:113
 #, php-format
 msgid "Shortcodes, links and code for developers are on the %s page."
 msgstr ""
@@ -2625,6 +2743,14 @@ msgstr ""
 #. translators: %s: database error message
 #: includes/class-sccm-consent-log.php:96
 msgid "unknown error"
+msgstr ""
+
+#: includes/class-sccm-consent-log.php:208
+msgid "The file could not be read."
+msgstr ""
+
+#: includes/class-sccm-consent-log.php:218
+msgid "This is not a consent records export of this plugin (Tools → Export consent records, or Consent Records → Export CSV)."
 msgstr ""
 
 #: includes/class-sccm-cookies.php:132

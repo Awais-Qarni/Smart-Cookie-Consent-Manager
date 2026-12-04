@@ -15,6 +15,11 @@
 			}
 		});
 
+		// Long form posts (records import): one click only, and say it is working.
+		$(document).on('submit', 'form[data-sccm-busy]', function () {
+			$(this).find('button').prop('disabled', true).text(this.getAttribute('data-sccm-busy'));
+		});
+
 		// Old "#help" links (help used to be a panel) open the Help tab.
 		if (window.location.hash === '#help' && A.helpUrl) {
 			window.location.replace(A.helpUrl);

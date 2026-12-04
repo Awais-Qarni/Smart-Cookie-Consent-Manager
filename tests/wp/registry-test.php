@@ -1087,6 +1087,63 @@ if ( ! $policy_id ) {
 	wp_delete_post( $page_id, true );
 }
 
+// Import of consent records (CSV export → another copy of the site, duplicates skipped).
+global $wpdb;
+$sccm_ids = array( 'aaaaaaaa-1111-4111-8111-000000000001', 'aaaaaaaa-1111-4111-8111-000000000002' );
+foreach ( $sccm_ids as $sccm_i ) { SCCM_Consent_Log::delete_by_consent_id( $sccm_i ); }
+$sccm_csv = tempnam( sys_get_temp_dir(), 'sccm' );
+file_put_contents( $sccm_csv, "\xEF\xBB\xBFid,consent_id,date_time_utc,choice,categories,gpc,banner_version,url,ip,user_agent\n"
+	. "9,{$sccm_ids[0]},2026-11-20 10:00:00,accept_all,\"necessary,analytics,marketing\",no,1,https://example.test/a/,203.0.113.0,\"'=cmd\"\n"
+	. "10,{$sccm_ids[1]},2026-11-21 11:00:00,custom,\"necessary,analytics,bogus\",yes,1,https://example.test/b/,203.0.113.0,Firefox\n"
+	. "11,not-an-id,2026-11-21 11:00:00,custom,necessary,no,1,,,\n"
+	. "12,{$sccm_ids[1]},yesterday,custom,necessary,no,1,,,\n" );
+$sccm_r = SCCM_Consent_Log::import_csv( $sccm_csv );
+sccm_check( 'import: valid records added, bad lines counted', is_array( $sccm_r ) && 2 === $sccm_r['added'] && 2 === $sccm_r['invalid'] && 0 === $sccm_r['skipped'] );
+$sccm_r = SCCM_Consent_Log::import_csv( $sccm_csv );
+sccm_check( 'import: the same file again adds nothing (duplicates skipped)', is_array( $sccm_r ) && 0 === $sccm_r['added'] && 2 === $sccm_r['skipped'] );
+$sccm_row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE consent_id = %s', SCCM_Consent_Log::table(), $sccm_ids[1] ), ARRAY_A );
+sccm_check( 'import: values kept (page of another domain too), unknown category dropped, GPC read, full IP shortened as set', $sccm_row && 'necessary,analytics' === $sccm_row['categories'] && '1' === (string) $sccm_row['gpc'] && '2026-11-21 11:00:00' === $sccm_row['created_at'] && '203.0.113.***' === $sccm_row['ip'] && 'https://example.test/b/' === $sccm_row['url'] );
+$sccm_row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE consent_id = %s', SCCM_Consent_Log::table(), $sccm_ids[0] ), ARRAY_A );
+sccm_check( 'import: the spreadsheet-safety quote of the export is removed', $sccm_row && '=cmd' === $sccm_row['user_agent'] );
+// Round trip: export these two and import them on a "fresh" copy.
+ob_start();
+SCCM_Consent_Log::stream_csv( array( 'search' => 'aaaaaaaa-1111' ) );
+file_put_contents( $sccm_csv, ob_get_clean() );
+foreach ( $sccm_ids as $sccm_i ) { SCCM_Consent_Log::delete_by_consent_id( $sccm_i ); }
+$sccm_r = SCCM_Consent_Log::import_csv( $sccm_csv );
+sccm_check( 'import: an export of this plugin imports back completely', is_array( $sccm_r ) && 2 === $sccm_r['added'] && 0 === $sccm_r['invalid'] );
+// Privacy settings of this site apply; dates must be real and not in the future; duplicates inside one file count once.
+$sccm_saved = SCCM_Settings::get();
+SCCM_Settings::update( array( 'ip_mode' => 'none', 'retention_months' => 12 ) );
+foreach ( $sccm_ids as $sccm_i ) { SCCM_Consent_Log::delete_by_consent_id( $sccm_i ); }
+$sccm_old  = gmdate( 'Y-m-d H:i:s', strtotime( '-13 months' ) );
+$sccm_line = "{$sccm_ids[1]},2026-11-21 11:00:00,custom,necessary,no,1,javascript:alert(1),198.51.100.7,UA\n";
+file_put_contents( $sccm_csv, "id,consent_id,date_time_utc,choice,categories,gpc,banner_version,url,ip,user_agent\n"
+	. "1,{$sccm_ids[0]},{$sccm_old},accept_all,necessary,no,1,,,\n"
+	. "2,{$sccm_line}3,{$sccm_line}"
+	. "4,{$sccm_ids[0]},2026-02-30 10:00:00,accept_all,necessary,no,1,,,\n"
+	. "5,{$sccm_ids[0]},2099-01-01 10:00:00,accept_all,necessary,no,1,,,\n" );
+$sccm_r   = SCCM_Consent_Log::import_csv( $sccm_csv );
+$sccm_row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE consent_id = %s', SCCM_Consent_Log::table(), $sccm_ids[1] ), ARRAY_A );
+sccm_check( 'import: older than the retention period not imported, impossible / future dates refused, a line twice in one file stored once', is_array( $sccm_r ) && 1 === $sccm_r['old'] && 2 === $sccm_r['invalid'] && 1 === $sccm_r['added'] && 1 === $sccm_r['skipped'], wp_json_encode( $sccm_r ) );
+sccm_check( 'import: IP not saved when this site saves none; a non-web address is not kept as the page', $sccm_row && '' === $sccm_row['ip'] && '' === $sccm_row['url'] );
+update_option( SCCM_Settings::OPTION, $sccm_saved );
+SCCM_Settings::flush();
+// Many records: batches.
+$sccm_big = "id,consent_id,date_time_utc,choice,categories,gpc,banner_version,url,ip,user_agent\n";
+for ( $sccm_n = 0; $sccm_n < 450; $sccm_n++ ) {
+	$sccm_big .= $sccm_n . ',bbbbbbbb-9999-4999-8999-' . str_pad( (string) $sccm_n, 12, '0', STR_PAD_LEFT ) . ',2026-11-2' . ( $sccm_n % 9 ) . " 10:00:00,accept_all,necessary,no,1,,,\n";
+}
+file_put_contents( $sccm_csv, $sccm_big );
+$sccm_r  = SCCM_Consent_Log::import_csv( $sccm_csv );
+$sccm_r2 = SCCM_Consent_Log::import_csv( $sccm_csv );
+sccm_check( 'import: 450 records in batches, all added once, then all skipped', 450 === $sccm_r['added'] && 450 === $sccm_r2['skipped'] && 0 === $sccm_r2['added'], wp_json_encode( array( $sccm_r, $sccm_r2 ) ) );
+$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE consent_id LIKE %s', SCCM_Consent_Log::table(), 'bbbbbbbb-9999-%' ) );
+file_put_contents( $sccm_csv, "name,value\nx,y\n" );
+sccm_check( 'import: a file that is not an export is refused', is_wp_error( SCCM_Consent_Log::import_csv( $sccm_csv ) ) );
+unlink( $sccm_csv );
+foreach ( $sccm_ids as $sccm_i ) { SCCM_Consent_Log::delete_by_consent_id( $sccm_i ); }
+
 echo "\n" . ( $GLOBALS['sccm_total'] - $GLOBALS['sccm_failures'] ) . '/' . $GLOBALS['sccm_total'] . " checks passed\n";
 if ( $GLOBALS['sccm_failures'] ) {
 	WP_CLI::halt( 1 );

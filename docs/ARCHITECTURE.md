@@ -332,8 +332,17 @@ predictable. Labels/descriptions are editable; categories can be hidden if unuse
   from the URL.
 - Values from visitors' browsers (records, cookie reports, scan reports) must be plain strings
   or numbers; lists or objects in their place are refused without PHP warnings. A record
-  cannot claim a banner version newer than the current one. Cookie reports from logged-in
-  users are ignored on the server too, not only in the browser.
+  cannot claim a banner version newer than the current one.
+- Records import (Tools, 1.5.2): admins only (capability + nonce), the plugin's CSV export only
+  (header checked), the upload is read and never stored. Every line is checked like a visitor
+  record (consent ID, choice, a real UTC time not in the future, known categories, http(s) page
+  address); the spreadsheet quote of `csv_cell()` is undone. Records are evidence, so: a record
+  already there (consent ID + time + choice) is skipped, this site's IP setting is applied to full
+  addresses and its retention period to old records (privacy rules travel with the data). A
+  record is otherwise stored exactly as given (no per-record mark: after a copy replaces the site
+  they are the site's own records). Batches of 200: one query for duplicates, one multi-row
+  insert. The last 10 imports (time, user, file, counts) are kept in `sccm_import_log` and listed
+  in Tools; action `sccm_records_imported`.
 - Settings import: at most 2 MB and 2000 cookie rows; every value goes through the normal
   sanitising (`SCCM_Settings::sanitize()`, `SCCM_Cookies::sanitize_row()`).
 - SQL: every query goes through `$wpdb->prepare()`, table names with `%i` (WordPress 6.2+);

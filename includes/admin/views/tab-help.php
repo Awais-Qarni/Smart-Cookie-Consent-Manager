@@ -127,7 +127,7 @@ $sccm_version = (int) get_option( 'sccm_consent_version', 1 );
 				<?php
 				sccm_help_list(
 					array(
-						__( 'Needs your review', 'smart-cookie-consent-manager' )        => __( 'Cookies the scan found but could not recognise. Nothing is shown to visitors until you decide. "Only found in your browser" means none of your pages set it during the scan: it probably comes from your admin tools or a browser extension.', 'smart-cookie-consent-manager' ),
+						__( 'Needs your review', 'smart-cookie-consent-manager' )        => __( 'Cookies the scan found but could not recognise. Nothing is shown to visitors until you decide.', 'smart-cookie-consent-manager' ),
 						__( 'Approve', 'smart-cookie-consent-manager' )                  => __( 'Choose a category, then click Approve. The cookie joins the list visitors see. If "Ask again when the cookie list changes" is on, this starts a new banner version.', 'smart-cookie-consent-manager' ),
 						__( 'Ignore / Ignore all', 'smart-cookie-consent-manager' )      => __( 'Hides a cookie that is not part of your website. It is not reported again.', 'smart-cookie-consent-manager' ),
 						__( 'Scan now', 'smart-cookie-consent-manager' )                 => __( 'Two steps. First the server reads your pages like a first-time visitor (all pages of a small website; 40 to 80 of a big one, main pages first). Then the same pages open in hidden frames in your own browser with everything allowed, so cookies set by scripts and embedded services are found too. Cookies your browser already had count only if a page sets them. It takes one to two minutes; if you leave the page, it continues the next time you open a plugin screen.', 'smart-cookie-consent-manager' ),
@@ -189,7 +189,7 @@ $sccm_version = (int) get_option( 'sccm_consent_version', 1 );
 						__( 'The table', 'smart-cookie-consent-manager' )                => __( 'One line per choice: when (UTC), the consent ID, the choice, the categories allowed, whether a privacy signal was used, the banner version agreed to, the page and the IP address in the form you chose.', 'smart-cookie-consent-manager' ),
 						__( 'Search and filters', 'smart-cookie-consent-manager' )       => __( 'Paste a consent ID or an IP address, or filter by choice, banner version or date.', 'smart-cookie-consent-manager' ),
 						__( 'Banner versions', 'smart-cookie-consent-manager' )          => __( 'The box at the top lists every banner version with records: when it started, why, and how many records it has.', 'smart-cookie-consent-manager' ),
-						__( 'Export CSV', 'smart-cookie-consent-manager' )               => __( 'Downloads the records with your current filters as a spreadsheet file, for audits.', 'smart-cookie-consent-manager' ),
+						__( 'Export CSV', 'smart-cookie-consent-manager' )               => __( 'Downloads the records with your current filters as a spreadsheet file, for audits. To move all records to another copy of the website, use Tools.', 'smart-cookie-consent-manager' ),
 						__( 'Test record saving', 'smart-cookie-consent-manager' )       => __( 'Checks that your server accepts records from visitors (a firewall can block them).', 'smart-cookie-consent-manager' ),
 						__( 'Delete old / Delete all', 'smart-cookie-consent-manager' )  => __( 'Removes records older than your retention period, or every record. Deleting all cannot be undone.', 'smart-cookie-consent-manager' ),
 					)
@@ -203,7 +203,8 @@ $sccm_version = (int) get_option( 'sccm_consent_version', 1 );
 				sccm_help_list(
 					array(
 						__( 'Ask all visitors again', 'smart-cookie-consent-manager' )   => __( 'Starts a new banner version: everyone sees the banner again, for example after you change how you use cookies.', 'smart-cookie-consent-manager' ),
-						__( 'Export / Import settings', 'smart-cookie-consent-manager' ) => __( 'Copies all settings and your cookie list to a file, so you can use the same setup on another website.', 'smart-cookie-consent-manager' ),
+						__( 'Export / import settings', 'smart-cookie-consent-manager' ) => __( 'Copies all settings and your cookie list to a file, so you can use the same setup on another website.', 'smart-cookie-consent-manager' ),
+						__( 'Export / import consent records', 'smart-cookie-consent-manager' ) => __( 'Copies every consent record to a file, and adds the records of such a file to this website, for example after moving the website, restoring a backup or replacing it with a copy. Records already here are skipped, this website\'s IP and retention settings apply, and records are stored exactly as they were given. Tools lists the recent imports.', 'smart-cookie-consent-manager' ),
 						__( 'Delete all data when the plugin is deleted', 'smart-cookie-consent-manager' ) => __( 'Off by default, so your consent records survive. Turn it on only for a clean removal.', 'smart-cookie-consent-manager' ),
 						__( 'Reset settings to defaults', 'smart-cookie-consent-manager' ) => __( 'Puts every setting back to how it was at the start. Your cookie list and records are kept.', 'smart-cookie-consent-manager' ),
 					)

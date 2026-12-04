@@ -4,7 +4,7 @@ Tags: cookie consent, gdpr, cookie banner, consent mode, gpc
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,7 @@ Smart Cookie Consent Manager adds a complete, self-hosted cookie consent system 
 * Automatic cookie policy list: [sccm_cookie_policy]
 * Works with page caching and optimisation plugins
 * Export/import settings to reuse them on other sites
+* Export/import consent records (e.g. after moving the website, restoring a backup or replacing it with a copy); duplicates skipped, your privacy settings applied
 
 == Installation ==
 
@@ -40,6 +41,9 @@ Use the floating button, the [sccm_cookie_settings] shortcode, or a menu link to
 Use `<script type="text/plain" data-sccm-category="analytics">…</script>`.
 
 == Changelog ==
+
+= 1.5.2 =
+* New: Tools → Export / import consent records, for when records would otherwise be lost (moving the website, restoring a backup, replacing it with a copy). Records already there are skipped, this website's IP and retention settings apply, and Tools lists the recent imports.
 
 = 1.5.1 =
 * Fixed: a service that a WordPress plugin loads from its own script (GTranslate) was reported as "not loaded by your website".

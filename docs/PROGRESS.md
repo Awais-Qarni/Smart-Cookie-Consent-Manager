@@ -7,13 +7,38 @@ Anyone (human or AI) continuing the work should start from the latest "Next".
 
 ## Current status
 
-- **Version:** 1.5.1 (1.5.1 is live on the owner's production site, WP Engine + NitroPack)
+- **Version:** 1.5.2 (1.5.1 is live on the owner's production site, WP Engine + NitroPack)
 - **Branch:** `feature/v1-build`, merged into `main` by pull request
 - **Phase:** 5b done (see `ROADMAP.md`); 1.3.0 admin redesign after production feedback
-- **Last updated:** 2026-11-25 (session 16)
-- **Tests:** unit 33, WP-CLI 256, visitor e2e 116, admin e2e 130, all passing on **MySQL 8.4
+- **Last updated:** 2026-12-04 (session 17)
+- **Tests:** unit 33, WP-CLI 266, visitor e2e 116, admin e2e 132, all passing on **MySQL 8.4
   and MariaDB 11.4**, no PHP notices under WP_DEBUG; WordPress.org
   Plugin Check clean on the release files except the requested `mailto:` Author URI
+
+---
+
+## 2026-12-04 — Session 17 (1.5.2: export / import consent records)
+
+**Why:** records are lost when a site is replaced by a copy, moved or restored (the owner's case: a
+staging copy pushed over live).
+
+**Done:** Tools → Export / import consent records (next to settings). `SCCM_Consent_Log::import_csv()`
+/ `import_batch()` / `import_row()`: header check, every value checked (real UTC time, not in the
+future), duplicates skipped (consent ID + time + choice, also inside one file), this site's IP
+setting and retention applied, page of another domain kept (was emptied), batches of 200. No
+per-record "imported" mark (owner: after the copy goes live they are the site's own records);
+`sccm_import_log` (last 10) listed in Tools; action `sccm_records_imported`;
+"Importing…" button state; upload limit shown. UI: red delete buttons, confirm before purge, Export
+CSV disabled at 0, wider search, Records → Tools link, export file names with the site host. Help, README,
+readme.txt, FEATURES, ARCHITECTURE, HOOKS, AGENTS aligned; stale visitor-scanning text removed.
+
+**Owner's staging test (copy live → staging, import live export):** staging showed 8 more records
+than live. Checked both exports: no duplicates; the 8 were stored on the staging site itself by its
+own visitors (staging copy made on 2026-11-24, records 510–538 there). The import found 0 doubled.
+Import showed its message there (709 rows, 7 s, one query per row then; now batched). Tests:
+unit 33, WP-CLI 266, visitor e2e 116, admin e2e 132.
+
+**Next:** owner merges PR #15 and installs 1.5.2.
 
 ---
 

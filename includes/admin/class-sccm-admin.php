@@ -26,7 +26,7 @@ class SCCM_Admin {
 		add_filter( 'plugin_action_links_' . SCCM_BASENAME, array( __CLASS__, 'action_links' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
 
-		$actions = array( 'save', 'cookie_save', 'cookie_delete', 'cookie_status', 'ignore_all', 'add_service', 'scan_now', 'send_digest', 'send_report', 'send_test_email', 'export_log', 'purge_log', 'delete_log', 'export_settings', 'import_settings', 'bump_version', 'create_policy_page', 'reset_settings', 'test_record' );
+		$actions = array( 'save', 'cookie_save', 'cookie_delete', 'cookie_status', 'ignore_all', 'add_service', 'scan_now', 'send_digest', 'send_report', 'send_test_email', 'export_log', 'import_log', 'purge_log', 'delete_log', 'export_settings', 'import_settings', 'bump_version', 'create_policy_page', 'reset_settings', 'test_record' );
 		foreach ( $actions as $action ) {
 			add_action( 'admin_post_sccm_' . $action, array( __CLASS__, 'handle_' . $action ) );
 		}
@@ -487,10 +487,10 @@ class SCCM_Admin {
 	 * @param bool   $error Error flag.
 	 * @param array  $args  Extra args.
 	 */
-	private static function back( $tab, $msg, $error = false, array $args = array() ) {
+	private static function back( $tab, $msg, $error = false, array $args = array(), $anchor = '' ) {
 		self::flash( $msg, $error );
 		$args['sccm_notice'] = 1;
-		wp_safe_redirect( self::url( $tab, $args ) );
+		wp_safe_redirect( self::url( $tab, $args ) . ( $anchor ? '#' . rawurlencode( $anchor ) : '' ) );
 		exit;
 	}
 
@@ -902,9 +902,77 @@ class SCCM_Admin {
 		$args = self::log_filters( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed and sanitized in log_filters().
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename=consent-log-' . gmdate( 'Y-m-d' ) . '.csv' );
+		// The file name says which website it is from (several copies of a site look alike).
+		$host = sanitize_file_name( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		header( 'Content-Disposition: attachment; filename=consent-records-' . $host . '-' . gmdate( 'Y-m-d' ) . '.csv' );
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- not allowed on some hosts.
+		}
 		SCCM_Consent_Log::stream_csv( $args );
 		exit;
+	}
+
+	/**
+	 * Add consent records from a CSV export (upload). Records already here are skipped. The last
+	 * 10 imports (who, when, which file, counts) are kept and listed in Tools for the site owner;
+	 * the records themselves are stored exactly as the originals.
+	 */
+	public static function handle_import_log() {
+		self::require_cap();
+		check_admin_referer( 'sccm_import_log' );
+		$file = $_FILES['import_file'] ?? array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		if ( empty( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) {
+			$too_big = isset( $file['error'] ) && in_array( (int) $file['error'], array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true );
+			self::back( 'tools', $too_big ? self::upload_limit_note() : __( 'Please choose a file.', 'smart-cookie-consent-manager' ), true, array(), 'sccm-move-records' );
+		}
+		$result = SCCM_Consent_Log::import_csv( $file['tmp_name'] );
+		if ( is_wp_error( $result ) ) {
+			self::back( 'tools', $result->get_error_message(), true, array(), 'sccm-move-records' );
+		}
+		$result['time'] = time();
+		$result['user'] = get_current_user_id();
+		$result['file'] = sanitize_file_name( wp_basename( (string) ( $file['name'] ?? '' ) ) );
+		$history = get_option( 'sccm_import_log', array() );
+		$history = is_array( $history ) ? $history : array();
+		array_unshift( $history, $result );
+		update_option( 'sccm_import_log', array_slice( $history, 0, 10 ), false );
+		/**
+		 * Fires after consent records were imported (Tools).
+		 *
+		 * @param array $result added, skipped, invalid, old, time, user, file.
+		 */
+		do_action( 'sccm_records_imported', $result );
+		self::back( 'tools', self::import_summary( $result ), ! $result['added'] && ! $result['skipped'], array(), 'sccm-move-records' );
+	}
+
+	/**
+	 * The result of a records import in one sentence.
+	 *
+	 * @param array $result added, skipped, invalid, old.
+	 * @return string
+	 */
+	public static function import_summary( array $result ) {
+		/* translators: 1: records added, 2: records that were already here */
+		$text = sprintf( __( 'Consent records imported: %1$d added, %2$d were already here.', 'smart-cookie-consent-manager' ), (int) $result['added'], (int) $result['skipped'] );
+		if ( ! empty( $result['old'] ) ) {
+			/* translators: %d: number of records */
+			$text .= ' ' . sprintf( __( '%d were older than your retention period and were not imported.', 'smart-cookie-consent-manager' ), (int) $result['old'] );
+		}
+		if ( ! empty( $result['invalid'] ) ) {
+			/* translators: %d: number of lines */
+			$text .= ' ' . sprintf( __( '%d line(s) were not valid and were left out.', 'smart-cookie-consent-manager' ), (int) $result['invalid'] );
+		}
+		return $text;
+	}
+
+	/**
+	 * The largest file this server accepts, as a sentence.
+	 *
+	 * @return string
+	 */
+	public static function upload_limit_note() {
+		/* translators: %s: size, e.g. 64 MB */
+		return sprintf( __( 'The file is larger than your server accepts (%s). Ask your host to raise the upload limit, or export a shorter period from Consent Records (date filter) and import the files one by one.', 'smart-cookie-consent-manager' ), size_format( wp_max_upload_size() ) );
 	}
 
 	/**
@@ -936,7 +1004,7 @@ class SCCM_Admin {
 		check_admin_referer( 'sccm_export_settings' );
 		nocache_headers();
 		header( 'Content-Type: application/json; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename=cookie-consent-settings-' . gmdate( 'Y-m-d' ) . '.json' );
+		header( 'Content-Disposition: attachment; filename=cookie-consent-settings-' . sanitize_file_name( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) . '-' . gmdate( 'Y-m-d' ) . '.json' );
 		echo SCCM_Settings::export_json(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		exit;
 	}

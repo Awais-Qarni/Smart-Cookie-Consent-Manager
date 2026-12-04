@@ -188,6 +188,186 @@ class SCCM_Consent_Log {
 	}
 
 	/**
+	 * Add the records of a CSV export (stream_csv()) to this site, for example after the site was
+	 * moved, restored from a backup or replaced by a copy. The records are evidence, so:
+	 * - every value is checked like a visitor's record; lines that are not valid are counted;
+	 * - a record already here (same consent ID, time and choice) is skipped: nothing is doubled;
+	 * - this site's privacy settings apply: a full IP address is stored as "How IP addresses are
+	 *   saved" says, and records older than the retention period are not imported;
+	 * - an imported record is stored exactly as the original (same date, choice and page), so the
+	 *   evidence stays as the visitor gave it; Tools keeps a list of the imports (who, when, file).
+	 * Lines are read and stored in batches (one query to find duplicates, one to insert), so a large
+	 * export imports in seconds also on hosts with a slow database connection.
+	 *
+	 * @param string $file Path of the CSV file.
+	 * @return array|WP_Error array( added, skipped, invalid, old ).
+	 */
+	public static function import_csv( $file ) {
+		$in = fopen( $file, 'r' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+		if ( ! $in ) {
+			return new WP_Error( 'sccm_import_read', __( 'The file could not be read.', 'smart-cookie-consent-manager' ) );
+		}
+		$head = fgetcsv( $in, 0, ',', '"', '\\' );
+		if ( is_array( $head ) && isset( $head[0] ) ) {
+			$head[0] = preg_replace( '/^\xEF\xBB\xBF/', '', (string) $head[0] ); // Byte order mark (file saved by a spreadsheet).
+		}
+		$need = array( 'consent_id', 'date_time_utc', 'choice', 'categories', 'gpc', 'banner_version', 'url', 'ip', 'user_agent' );
+		$cols = is_array( $head ) ? array_flip( array_map( 'trim', array_map( 'strval', $head ) ) ) : array();
+		if ( array_diff( $need, array_keys( $cols ) ) ) {
+			fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			return new WP_Error( 'sccm_import_format', __( 'This is not a consent records export of this plugin (Tools → Export consent records, or Consent Records → Export CSV).', 'smart-cookie-consent-manager' ) );
+		}
+		if ( ! self::table_exists() ) {
+			SCCM_Install::create_tables();
+		}
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- not allowed on some hosts; the batches keep it fast anyway.
+		}
+
+		$months = absint( SCCM_Settings::get( 'retention_months' ) );
+		$cutoff = $months ? gmdate( 'Y-m-d H:i:s', strtotime( '-' . $months . ' months' ) ) : '';
+		$now    = current_time( 'mysql', true );
+		$out    = array(
+			'added'   => 0,
+			'skipped' => 0,
+			'invalid' => 0,
+			'old'     => 0,
+		);
+		$batch  = array();
+		while ( false !== ( $line = fgetcsv( $in, 0, ',', '"', '\\' ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition, WordPress.CodeAnalysis.AssignmentInCondition
+			if ( array( null ) === $line ) {
+				continue; // Empty line.
+			}
+			$get = function ( $key ) use ( $line, $cols ) {
+				if ( ! isset( $cols[ $key ], $line[ $cols[ $key ] ] ) ) {
+					return '';
+				}
+				$value = (string) $line[ $cols[ $key ] ];
+				// Undo csv_cell(): a leading quote added so spreadsheets do not run the value.
+				return preg_match( "/^'[=+\\-@\\t\\r]/", $value ) ? substr( $value, 1 ) : $value;
+			};
+			$row = self::import_row( $get, $now );
+			if ( ! $row ) {
+				++$out['invalid'];
+			} elseif ( $cutoff && $row['created_at'] < $cutoff ) {
+				++$out['old'];
+			} else {
+				$batch[] = $row;
+				if ( count( $batch ) >= 200 ) {
+					self::import_batch( $batch, $out );
+					$batch = array();
+				}
+			}
+		}
+		fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		if ( $batch ) {
+			self::import_batch( $batch, $out );
+		}
+		return $out;
+	}
+
+	/**
+	 * Store one batch of checked records, without the ones already here (also within the batch).
+	 *
+	 * @param array $rows Records from import_row().
+	 * @param array $out  Counts, updated.
+	 */
+	private static function import_batch( array $rows, array &$out ) {
+		global $wpdb;
+
+		$key  = static function ( $row ) {
+			return $row['consent_id'] . '|' . $row['created_at'] . '|' . $row['choice'];
+		};
+		$ids  = array_values( array_unique( wp_list_pluck( $rows, 'consent_id' ) ) );
+		$sql  = 'SELECT consent_id, created_at, choice FROM %i WHERE consent_id IN (' . implode( ',', array_fill( 0, count( $ids ), '%s' ) ) . ')';
+		$have = array();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- placeholders only.
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( $sql, array_merge( array( self::table() ), $ids ) ), ARRAY_A ) as $found ) {
+			$have[ $key( $found ) ] = true;
+		}
+
+		$columns = array( 'consent_id', 'choice', 'categories', 'gpc', 'consent_version', 'url', 'ip', 'user_agent', 'created_at' );
+		$values  = array();
+		$args    = array( self::table() );
+		foreach ( $rows as $row ) {
+			if ( isset( $have[ $key( $row ) ] ) ) {
+				++$out['skipped'];
+				continue;
+			}
+			$have[ $key( $row ) ] = true;
+			$values[]             = '(%s, %s, %s, %d, %d, %s, %s, %s, %s)';
+			foreach ( $columns as $column ) {
+				$args[] = $row[ $column ];
+			}
+		}
+		if ( ! $values ) {
+			return;
+		}
+		$sql = 'INSERT INTO %i (' . implode( ', ', $columns ) . ') VALUES ' . implode( ', ', $values );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- placeholders only.
+		$done = $wpdb->query( $wpdb->prepare( $sql, $args ) );
+		if ( false === $done ) {
+			$out['invalid'] += count( $values );
+		} else {
+			$out['added'] += count( $values );
+		}
+	}
+
+	/**
+	 * One checked record from an import line, or null when a value is not valid.
+	 *
+	 * @param callable $get Returns the value of a column.
+	 * @param string   $now Time of this import (UTC, MySQL format).
+	 * @return array|null
+	 */
+	private static function import_row( callable $get, $now ) {
+		$consent_id = strtolower( trim( $get( 'consent_id' ) ) );
+		$choice     = trim( $get( 'choice' ) );
+		$time       = trim( $get( 'date_time_utc' ) );
+		if ( ! preg_match( '/^[a-f0-9-]{16,64}$/', $consent_id ) || ! in_array( $choice, self::CHOICES, true ) || ! self::is_utc_time( $time ) || $time > $now ) {
+			return null;
+		}
+		$categories = array( 'necessary' );
+		foreach ( explode( ',', $get( 'categories' ) ) as $cat ) {
+			$cat = trim( $cat );
+			if ( SCCM_Categories::is_optional( $cat ) && ! in_array( $cat, $categories, true ) ) {
+				$categories[] = $cat;
+			}
+		}
+		// The page: kept from the other site (its address may differ), but only a real web address.
+		$url = esc_url_raw( trim( $get( 'url' ) ), array( 'http', 'https' ) );
+		// A full IP address follows this site's setting; a shortened or coded one stays as it is.
+		$ip = trim( $get( 'ip' ) );
+		if ( 'none' === SCCM_Settings::get( 'ip_mode' ) ) {
+			$ip = '';
+		} elseif ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			$ip = self::process_ip( $ip );
+		}
+		return array(
+			'consent_id'      => $consent_id,
+			'choice'          => $choice,
+			'categories'      => implode( ',', $categories ),
+			'gpc'             => in_array( strtolower( trim( $get( 'gpc' ) ) ), array( 'yes', '1' ), true ) ? 1 : 0,
+			'consent_version' => max( 1, min( 1000000, absint( $get( 'banner_version' ) ) ) ),
+			'url'             => mb_substr( $url, 0, 2048 ),
+			'ip'              => mb_substr( sanitize_text_field( $ip ), 0, 100 ),
+			'user_agent'      => mb_substr( sanitize_text_field( $get( 'user_agent' ) ), 0, 255 ),
+			'created_at'      => $time,
+		);
+	}
+
+	/**
+	 * Whether a value is a real date and time in the format of the records (Y-m-d H:i:s).
+	 *
+	 * @param string $value Value.
+	 * @return bool
+	 */
+	private static function is_utc_time( $value ) {
+		$date = DateTime::createFromFormat( 'Y-m-d H:i:s', (string) $value, new DateTimeZone( 'UTC' ) );
+		return $date && $date->format( 'Y-m-d H:i:s' ) === $value;
+	}
+
+	/**
 	 * Delete records older than N months.
 	 *
 	 * @param int $months Months to keep (0 = keep everything).
