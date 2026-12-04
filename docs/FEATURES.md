@@ -95,7 +95,7 @@ a choice brings the banner back), and again later, centred, with a close button.
 - [ ] Export / import of all records (Tools, 1.5.2) for when records would otherwise be lost
       (moving, restoring, replacing the site with a copy): every value checked, records already
       there (same consent ID, time and choice) skipped, this site's IP and retention settings
-      applied, imported records marked (`imported_at`), last import shown in Tools.
+      applied, records stored exactly as given; the last 10 imports listed in Tools.
 - [ ] Banner versions can be matched: Consent Records shows the current version, every version
       with records (start date, reason, count) and marks records of an older version.
 - [ ] Visitor can see their current choice, its date, their Consent ID (with a Copy button) and

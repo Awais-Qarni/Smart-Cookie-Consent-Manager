@@ -25,9 +25,11 @@ staging copy pushed over live).
 **Done:** Tools → Export / import consent records (next to settings). `SCCM_Consent_Log::import_csv()`
 / `import_batch()` / `import_row()`: header check, every value checked (real UTC time, not in the
 future), duplicates skipped (consent ID + time + choice, also inside one file), this site's IP
-setting and retention applied, page of another domain kept (was emptied), `imported_at` (DB v8,
-also in the CSV), batches of 200. `sccm_last_import` shown in Tools; action `sccm_records_imported`;
-"Importing…" button state; upload limit shown. Records table marks imported rows. Help, README,
+setting and retention applied, page of another domain kept (was emptied), batches of 200. No
+per-record "imported" mark (owner: after the copy goes live they are the site's own records);
+`sccm_import_log` (last 10) listed in Tools; action `sccm_records_imported`;
+"Importing…" button state; upload limit shown. UI: red delete buttons, confirm before purge, Export
+CSV disabled at 0, wider search, Records → Tools link, export file names with the site host. Help, README,
 readme.txt, FEATURES, ARCHITECTURE, HOOKS, AGENTS aligned; stale visitor-scanning text removed.
 
 **Owner's staging test (copy live → staging, import live export):** staging showed 8 more records

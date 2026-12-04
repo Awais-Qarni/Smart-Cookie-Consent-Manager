@@ -902,15 +902,20 @@ class SCCM_Admin {
 		$args = self::log_filters( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- unslashed and sanitized in log_filters().
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename=consent-log-' . gmdate( 'Y-m-d' ) . '.csv' );
+		// The file name says which website it is from (several copies of a site look alike).
+		$host = sanitize_file_name( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		header( 'Content-Disposition: attachment; filename=consent-records-' . $host . '-' . gmdate( 'Y-m-d' ) . '.csv' );
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- not allowed on some hosts.
+		}
 		SCCM_Consent_Log::stream_csv( $args );
 		exit;
 	}
 
 	/**
-	 * Add consent records from a CSV export (upload). Records already here are skipped. The
-	 * result is kept (who, when, which file, counts) and shown in Tools, so there is a lasting
-	 * trace of every import next to the records themselves.
+	 * Add consent records from a CSV export (upload). Records already here are skipped. The last
+	 * 10 imports (who, when, which file, counts) are kept and listed in Tools for the site owner;
+	 * the records themselves are stored exactly as the originals.
 	 */
 	public static function handle_import_log() {
 		self::require_cap();
@@ -927,7 +932,10 @@ class SCCM_Admin {
 		$result['time'] = time();
 		$result['user'] = get_current_user_id();
 		$result['file'] = sanitize_file_name( wp_basename( (string) ( $file['name'] ?? '' ) ) );
-		update_option( 'sccm_last_import', $result, false );
+		$history = get_option( 'sccm_import_log', array() );
+		$history = is_array( $history ) ? $history : array();
+		array_unshift( $history, $result );
+		update_option( 'sccm_import_log', array_slice( $history, 0, 10 ), false );
 		/**
 		 * Fires after consent records were imported (Tools).
 		 *
@@ -996,7 +1004,7 @@ class SCCM_Admin {
 		check_admin_referer( 'sccm_export_settings' );
 		nocache_headers();
 		header( 'Content-Type: application/json; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename=cookie-consent-settings-' . gmdate( 'Y-m-d' ) . '.json' );
+		header( 'Content-Disposition: attachment; filename=cookie-consent-settings-' . sanitize_file_name( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) . '-' . gmdate( 'Y-m-d' ) . '.json' );
 		echo SCCM_Settings::export_json(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		exit;
 	}

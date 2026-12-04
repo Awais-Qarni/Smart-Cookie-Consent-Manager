@@ -132,7 +132,7 @@ if ( is_array( $sccm_failure ) && time() - (int) $sccm_failure['time'] < WEEK_IN
 	<input type="hidden" name="page" value="<?php echo esc_attr( SCCM_Admin::SLUG ); ?>">
 	<input type="hidden" name="tab" value="records">
 	<label><span class="screen-reader-text"><?php esc_html_e( 'Consent ID or IP address', 'smart-cookie-consent-manager' ); ?></span>
-		<input type="search" name="search" value="<?php echo esc_attr( $sccm_filters['search'] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'Consent ID or IP address', 'smart-cookie-consent-manager' ); ?>"></label>
+		<input type="search" name="search" class="sccm-search" value="<?php echo esc_attr( $sccm_filters['search'] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'Consent ID or IP address', 'smart-cookie-consent-manager' ); ?>"></label>
 	<label><span class="screen-reader-text"><?php esc_html_e( 'Choice', 'smart-cookie-consent-manager' ); ?></span>
 		<select name="choice">
 			<?php foreach ( $sccm_choices as $sccm_value => $sccm_label ) : ?>
@@ -161,13 +161,14 @@ if ( is_array( $sccm_failure ) && time() - (int) $sccm_failure['time'] < WEEK_IN
 	<?php foreach ( $sccm_filters as $sccm_key => $sccm_value ) : ?>
 		<input type="hidden" name="<?php echo esc_attr( $sccm_key ); ?>" value="<?php echo esc_attr( $sccm_value ); ?>">
 	<?php endforeach; ?>
-	<button class="button button-primary">
+	<button class="button button-primary" <?php disabled( ! $sccm_result['total'] ); ?>>
 		<?php
 		/* translators: %d: number of records */
 		printf( esc_html__( 'Export CSV (%d records)', 'smart-cookie-consent-manager' ), (int) $sccm_result['total'] );
 		?>
 	</button>
 </form>
+<a class="sccm-tools-link" href="<?php echo esc_url( SCCM_Admin::url( 'tools' ) . '#sccm-move-records' ); ?>"><?php esc_html_e( 'Export or import all records (Tools) →', 'smart-cookie-consent-manager' ); ?></a>
 
 <table class="widefat striped sccm-table-admin">
 	<thead><tr>
@@ -188,10 +189,6 @@ if ( is_array( $sccm_failure ) && time() - (int) $sccm_failure['time'] < WEEK_IN
 		<tr>
 			<td>
 				<?php echo esc_html( $sccm_row['created_at'] ); ?>
-				<?php if ( ! empty( $sccm_row['imported_at'] ) ) : ?>
-					<?php /* translators: %s: date and time (UTC) */ ?>
-					<span class="sccm-pill sccm-pill--old" title="<?php echo esc_attr( sprintf( __( 'Imported from a file on %s (UTC). The date on the left is when the visitor made the choice.', 'smart-cookie-consent-manager' ), $sccm_row['imported_at'] ) ); ?>"><?php esc_html_e( 'imported', 'smart-cookie-consent-manager' ); ?></span>
-				<?php endif; ?>
 			</td>
 			<td><code><?php echo esc_html( $sccm_row['consent_id'] ); ?></code></td>
 			<td><?php echo esc_html( $sccm_choices[ $sccm_row['choice'] ] ?? $sccm_row['choice'] ); ?></td>
@@ -244,7 +241,7 @@ if ( is_array( $sccm_failure ) && time() - (int) $sccm_failure['time'] < WEEK_IN
 	</form>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<?php SCCM_Admin::action_fields( 'purge_log' ); ?>
-		<button class="button"><?php esc_html_e( 'Delete records older than the retention period now', 'smart-cookie-consent-manager' ); ?></button>
+		<button class="button" data-sccm-confirm><?php esc_html_e( 'Delete records older than the retention period now', 'smart-cookie-consent-manager' ); ?></button>
 	</form>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<?php SCCM_Admin::action_fields( 'delete_log' ); ?>

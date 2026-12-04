@@ -338,10 +338,11 @@ predictable. Labels/descriptions are editable; categories can be hidden if unuse
   record (consent ID, choice, a real UTC time not in the future, known categories, http(s) page
   address); the spreadsheet quote of `csv_cell()` is undone. Records are evidence, so: a record
   already there (consent ID + time + choice) is skipped, this site's IP setting is applied to full
-  addresses and its retention period to old records (privacy rules travel with the data), and
-  imported rows keep `imported_at` (DB v8) so they can always be told apart. Batches of 200: one
-  query for duplicates, one multi-row insert. The last import (time, user, file, counts) is kept
-  in `sccm_last_import`; action `sccm_records_imported`.
+  addresses and its retention period to old records (privacy rules travel with the data). A
+  record is otherwise stored exactly as given (no per-record mark: after a copy replaces the site
+  they are the site's own records). Batches of 200: one query for duplicates, one multi-row
+  insert. The last 10 imports (time, user, file, counts) are kept in `sccm_import_log` and listed
+  in Tools; action `sccm_records_imported`.
 - Settings import: at most 2 MB and 2000 cookie rows; every value goes through the normal
   sanitising (`SCCM_Settings::sanitize()`, `SCCM_Cookies::sanitize_row()`).
 - SQL: every query goes through `$wpdb->prepare()`, table names with `%i` (WordPress 6.2+);

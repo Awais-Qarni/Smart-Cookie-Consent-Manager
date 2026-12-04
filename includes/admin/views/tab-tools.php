@@ -49,26 +49,37 @@ defined( 'ABSPATH' ) || exit;
 	<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sccm-import" data-sccm-busy="<?php esc_attr_e( 'Importing… please wait', 'smart-cookie-consent-manager' ); ?>">
 		<?php SCCM_Admin::action_fields( 'import_log' ); ?>
 		<p><label for="sccm-import-log"><?php esc_html_e( 'Consent records file (.csv)', 'smart-cookie-consent-manager' ); ?></label><br>
-			<input type="file" id="sccm-import-log" name="import_file" accept=".csv,text/csv" required>
-			<?php /* translators: %s: size, e.g. 64 MB */ ?>
-			<span class="description"><?php echo esc_html( sprintf( __( 'Largest file: %s.', 'smart-cookie-consent-manager' ), size_format( wp_max_upload_size() ) ) ); ?></span></p>
+			<input type="file" id="sccm-import-log" name="import_file" accept=".csv,text/csv" required></p>
+		<?php /* translators: %s: size, e.g. 64 MB */ ?>
+		<p class="description"><?php echo esc_html( sprintf( __( 'The file from Export consent records (or Consent Records → Export CSV). Largest file your server accepts: %s.', 'smart-cookie-consent-manager' ), size_format( wp_max_upload_size() ) ) ); ?></p>
 		<button class="button"><?php esc_html_e( 'Import consent records', 'smart-cookie-consent-manager' ); ?></button>
 	</form>
-	<?php $sccm_import = get_option( 'sccm_last_import' ); ?>
-	<?php if ( is_array( $sccm_import ) && ! empty( $sccm_import['time'] ) ) : ?>
-		<?php $sccm_user = get_userdata( (int) ( $sccm_import['user'] ?? 0 ) ); ?>
-		<p class="sccm-last-import">
-			<?php
-			printf(
-				/* translators: 1: date and time, 2: user name, 3: file name, 4: result sentence */
-				esc_html__( 'Last import: %1$s by %2$s (%3$s). %4$s', 'smart-cookie-consent-manager' ),
-				esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $sccm_import['time'] ) ),
-				esc_html( $sccm_user ? $sccm_user->display_name : __( 'a deleted user', 'smart-cookie-consent-manager' ) ),
-				esc_html( '' !== (string) ( $sccm_import['file'] ?? '' ) ? $sccm_import['file'] : __( 'file', 'smart-cookie-consent-manager' ) ),
-				esc_html( SCCM_Admin::import_summary( $sccm_import ) )
-			);
-			?>
-		</p>
+	<?php $sccm_imports = array_filter( (array) get_option( 'sccm_import_log', array() ), 'is_array' ); ?>
+	<?php if ( $sccm_imports ) : ?>
+		<table class="widefat striped sccm-import-log">
+			<caption><?php esc_html_e( 'Recent imports (only administrators see this)', 'smart-cookie-consent-manager' ); ?></caption>
+			<thead><tr>
+				<th><?php esc_html_e( 'When', 'smart-cookie-consent-manager' ); ?></th>
+				<th><?php esc_html_e( 'By', 'smart-cookie-consent-manager' ); ?></th>
+				<th><?php esc_html_e( 'File', 'smart-cookie-consent-manager' ); ?></th>
+				<th><?php esc_html_e( 'Added', 'smart-cookie-consent-manager' ); ?></th>
+				<th><?php esc_html_e( 'Already here', 'smart-cookie-consent-manager' ); ?></th>
+				<th><?php esc_html_e( 'Left out', 'smart-cookie-consent-manager' ); ?></th>
+			</tr></thead>
+			<tbody>
+			<?php foreach ( $sccm_imports as $sccm_import ) : ?>
+				<?php $sccm_user = get_userdata( (int) ( $sccm_import['user'] ?? 0 ) ); ?>
+				<tr>
+					<td><?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) ( $sccm_import['time'] ?? 0 ) ) ); ?></td>
+					<td><?php echo esc_html( $sccm_user ? $sccm_user->display_name : __( 'a deleted user', 'smart-cookie-consent-manager' ) ); ?></td>
+					<td class="sccm-break"><?php echo esc_html( (string) ( $sccm_import['file'] ?? '' ) ); ?></td>
+					<td><?php echo (int) ( $sccm_import['added'] ?? 0 ); ?></td>
+					<td><?php echo (int) ( $sccm_import['skipped'] ?? 0 ); ?></td>
+					<td title="<?php esc_attr_e( 'Older than your retention period, or not valid.', 'smart-cookie-consent-manager' ); ?>"><?php echo (int) ( $sccm_import['old'] ?? 0 ) + (int) ( $sccm_import['invalid'] ?? 0 ); ?></td>
+				</tr>
+			<?php endforeach; ?>
+			</tbody>
+		</table>
 	<?php endif; ?>
 	<details class="sccm-details">
 		<summary><?php esc_html_e( 'How the import treats records', 'smart-cookie-consent-manager' ); ?></summary>
@@ -76,7 +87,7 @@ defined( 'ABSPATH' ) || exit;
 			<li><?php esc_html_e( 'Records already here (same consent ID, time and choice) are skipped, so importing a file twice doubles nothing.', 'smart-cookie-consent-manager' ); ?></li>
 			<li><?php esc_html_e( 'Every value is checked; lines that are not valid are left out and counted.', 'smart-cookie-consent-manager' ); ?></li>
 			<li><?php esc_html_e( 'This website\'s privacy settings apply: full IP addresses are saved as set under Settings → Consent records, and records older than the retention period are not imported.', 'smart-cookie-consent-manager' ); ?></li>
-			<li><?php esc_html_e( 'Imported records keep their original date and are marked "imported" in Consent Records, so they can always be told apart.', 'smart-cookie-consent-manager' ); ?></li>
+			<li><?php esc_html_e( 'Imported records are stored exactly as they were given: same date, choice, categories and page. The list above shows who imported which file.', 'smart-cookie-consent-manager' ); ?></li>
 			<li><?php esc_html_e( 'To keep the records a website collects while a copy of it is prepared: export just before the copy replaces it, import right after.', 'smart-cookie-consent-manager' ); ?></li>
 		</ul>
 	</details>

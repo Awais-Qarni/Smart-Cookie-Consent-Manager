@@ -1102,7 +1102,7 @@ sccm_check( 'import: valid records added, bad lines counted', is_array( $sccm_r 
 $sccm_r = SCCM_Consent_Log::import_csv( $sccm_csv );
 sccm_check( 'import: the same file again adds nothing (duplicates skipped)', is_array( $sccm_r ) && 0 === $sccm_r['added'] && 2 === $sccm_r['skipped'] );
 $sccm_row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE consent_id = %s', SCCM_Consent_Log::table(), $sccm_ids[1] ), ARRAY_A );
-sccm_check( 'import: values kept (page of another domain too), unknown category dropped, GPC read, full IP shortened as set, marked imported', $sccm_row && 'necessary,analytics' === $sccm_row['categories'] && '1' === (string) $sccm_row['gpc'] && '2026-11-21 11:00:00' === $sccm_row['created_at'] && '203.0.113.***' === $sccm_row['ip'] && 'https://example.test/b/' === $sccm_row['url'] && ! empty( $sccm_row['imported_at'] ) );
+sccm_check( 'import: values kept (page of another domain too), unknown category dropped, GPC read, full IP shortened as set', $sccm_row && 'necessary,analytics' === $sccm_row['categories'] && '1' === (string) $sccm_row['gpc'] && '2026-11-21 11:00:00' === $sccm_row['created_at'] && '203.0.113.***' === $sccm_row['ip'] && 'https://example.test/b/' === $sccm_row['url'] );
 $sccm_row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE consent_id = %s', SCCM_Consent_Log::table(), $sccm_ids[0] ), ARRAY_A );
 sccm_check( 'import: the spreadsheet-safety quote of the export is removed', $sccm_row && '=cmd' === $sccm_row['user_agent'] );
 // Round trip: export these two and import them on a "fresh" copy.
@@ -1139,16 +1139,6 @@ $sccm_r  = SCCM_Consent_Log::import_csv( $sccm_csv );
 $sccm_r2 = SCCM_Consent_Log::import_csv( $sccm_csv );
 sccm_check( 'import: 450 records in batches, all added once, then all skipped', 450 === $sccm_r['added'] && 450 === $sccm_r2['skipped'] && 0 === $sccm_r2['added'], wp_json_encode( array( $sccm_r, $sccm_r2 ) ) );
 $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE consent_id LIKE %s', SCCM_Consent_Log::table(), 'bbbbbbbb-9999-%' ) );
-// The export says when a record was imported, and that survives the next import.
-$sccm_row = $wpdb->get_row( $wpdb->prepare( 'SELECT imported_at FROM %i WHERE consent_id = %s', SCCM_Consent_Log::table(), $sccm_ids[1] ), ARRAY_A );
-ob_start();
-SCCM_Consent_Log::stream_csv( array( 'search' => $sccm_ids[1] ) );
-$sccm_exp = ob_get_clean();
-SCCM_Consent_Log::delete_by_consent_id( $sccm_ids[1] );
-file_put_contents( $sccm_csv, $sccm_exp );
-SCCM_Consent_Log::import_csv( $sccm_csv );
-$sccm_again = $wpdb->get_var( $wpdb->prepare( 'SELECT imported_at FROM %i WHERE consent_id = %s', SCCM_Consent_Log::table(), $sccm_ids[1] ) );
-sccm_check( 'import: the export has imported_at_utc, and the first import date is kept', false !== strpos( $sccm_exp, 'imported_at_utc' ) && $sccm_row && $sccm_again === $sccm_row['imported_at'] );
 file_put_contents( $sccm_csv, "name,value\nx,y\n" );
 sccm_check( 'import: a file that is not an export is refused', is_wp_error( SCCM_Consent_Log::import_csv( $sccm_csv ) ) );
 unlink( $sccm_csv );

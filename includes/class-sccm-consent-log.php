@@ -141,7 +141,7 @@ class SCCM_Consent_Log {
 		$where = array_merge( array( self::table() ), self::filters( $args ) );
 
 		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
-		fputcsv( $out, array( 'id', 'consent_id', 'date_time_utc', 'choice', 'categories', 'gpc', 'banner_version', 'url', 'ip', 'user_agent', 'imported_at_utc' ) );
+		fputcsv( $out, array( 'id', 'consent_id', 'date_time_utc', 'choice', 'categories', 'gpc', 'banner_version', 'url', 'ip', 'user_agent' ) );
 
 		// In batches by id (not OFFSET), so a large export stays fast to the last row.
 		$batch = 1000;
@@ -166,7 +166,6 @@ class SCCM_Consent_Log {
 							$row['url'],
 							$row['ip'],
 							$row['user_agent'],
-							$row['imported_at'] ?? '',
 						)
 					)
 				);
@@ -195,8 +194,8 @@ class SCCM_Consent_Log {
 	 * - a record already here (same consent ID, time and choice) is skipped: nothing is doubled;
 	 * - this site's privacy settings apply: a full IP address is stored as "How IP addresses are
 	 *   saved" says, and records older than the retention period are not imported;
-	 * - each imported record keeps the date it was first imported (imported_at), so it can always
-	 *   be told apart from a record this site stored itself.
+	 * - an imported record is stored exactly as the original (same date, choice and page), so the
+	 *   evidence stays as the visitor gave it; Tools keeps a list of the imports (who, when, file).
 	 * Lines are read and stored in batches (one query to find duplicates, one to insert), so a large
 	 * export imports in seconds also on hosts with a slow database connection.
 	 *
@@ -287,7 +286,7 @@ class SCCM_Consent_Log {
 			$have[ $key( $found ) ] = true;
 		}
 
-		$columns = array( 'consent_id', 'choice', 'categories', 'gpc', 'consent_version', 'url', 'ip', 'user_agent', 'created_at', 'imported_at' );
+		$columns = array( 'consent_id', 'choice', 'categories', 'gpc', 'consent_version', 'url', 'ip', 'user_agent', 'created_at' );
 		$values  = array();
 		$args    = array( self::table() );
 		foreach ( $rows as $row ) {
@@ -296,7 +295,7 @@ class SCCM_Consent_Log {
 				continue;
 			}
 			$have[ $key( $row ) ] = true;
-			$values[]             = '(%s, %s, %s, %d, %d, %s, %s, %s, %s, %s)';
+			$values[]             = '(%s, %s, %s, %d, %d, %s, %s, %s, %s)';
 			foreach ( $columns as $column ) {
 				$args[] = $row[ $column ];
 			}
@@ -344,7 +343,6 @@ class SCCM_Consent_Log {
 		} elseif ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
 			$ip = self::process_ip( $ip );
 		}
-		$imported = trim( $get( 'imported_at_utc' ) );
 		return array(
 			'consent_id'      => $consent_id,
 			'choice'          => $choice,
@@ -355,7 +353,6 @@ class SCCM_Consent_Log {
 			'ip'              => mb_substr( sanitize_text_field( $ip ), 0, 100 ),
 			'user_agent'      => mb_substr( sanitize_text_field( $get( 'user_agent' ) ), 0, 255 ),
 			'created_at'      => $time,
-			'imported_at'     => self::is_utc_time( $imported ) && $imported <= $now ? $imported : $now,
 		);
 	}
 
