@@ -679,6 +679,16 @@
 	margin: 12px 0 20px;
 }
 
+/* A small "more about this" fold inside a panel (Tools). */
+.sccm-details {
+	margin-top: 16px;
+}
+
+.sccm-details > summary {
+	color: #2271b1;
+	cursor: pointer;
+}
+
 .sccm-filters {
 	align-items: center;
 	display: flex;

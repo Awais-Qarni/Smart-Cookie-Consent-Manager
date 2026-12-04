@@ -32,7 +32,8 @@ scanner, with no coding and no subscription. All data stays on your own server.
    HTML until their category is allowed. Google Consent Mode v2 is built in.
 8. **Consent records**: each choice is stored with a consent ID, date/time, categories, GPC flag,
    version and page. The IP is shortened (203.0.113.***) by default, or saved as a one-way
-   code, in full, or not at all. Search by consent ID or IP address, filter and export to CSV.
+   code, in full, or not at all. Search by consent ID or IP address, filter and export to CSV;
+   Tools exports and imports all records (e.g. to keep live records when staging replaces live).
 9. **Cookie scanner**: scans your pages on the server and in your own browser (so cookies set by
    scripts and by embedded services are found, like Cookiebot's crawler). Small websites are
    scanned completely, bigger ones 40–80 pages (main pages, then sub pages of every section).
@@ -72,6 +73,7 @@ blocked automatically until consent.
 | Run your own script only after consent | `<script type="text/plain" data-sccm-category="analytics">…</script>` |
 | Block another third-party service | Settings → Blocking and Google → Your own blocking rules |
 | Same settings on another website | Tools → Export settings, then Import on the other site |
+| Keep consent records when staging is copied over live | Tools → Export consent records on live just before, Import on live right after |
 | Daily change email (time, recipients) | Settings → Cookie scan and email alerts (one address per line; the site admin gets it too) |
 | Preview the banner | Visit `https://your-site/#sccm-banner` |
 

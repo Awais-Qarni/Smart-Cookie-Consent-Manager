@@ -506,8 +506,8 @@ wp('eval', `foreach ( ${JSON.stringify(extra)} as $id ) { wp_delete_post( $id, t
 	await page.goto(admin('records') + '&search=192.0.2.7');
 	check('R2 search by IP address finds the record of a shortened IP (203.0.113.***); another network finds nothing', found.includes('12121212-3434') && found.includes('203.0.113.***') && /No consent records/.test(await page.textContent('.sccm-table-admin tbody')));
 	// Records survive a staging copy: export on "live", records lost, import the file back.
-	await page.goto(admin('records'));
-	const [logDownload] = await Promise.all([page.waitForEvent('download'), page.click('button:has-text("Export CSV")')]);
+	await page.goto(admin('tools'));
+	const [logDownload] = await Promise.all([page.waitForEvent('download'), page.click('button:has-text("Export consent records")')]);
 	const logFile = CONTENT + '/sccm-import-log.csv';
 	fs.copyFileSync(await logDownload.path(), logFile);
 	const countLog = () => parseInt(wp('eval', `global $wpdb; echo (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . SCCM_Consent_Log::table() );`), 10);
@@ -519,7 +519,7 @@ wp('eval', `foreach ( ${JSON.stringify(extra)} as $id ) { wp_delete_post( $id, t
 	const firstNotice = await page.textContent('.notice');
 	await page.setInputFiles('#sccm-import-log', logFile);
 	await Promise.all([page.waitForNavigation(), page.click('button:has-text("Import consent records")')]);
-	check('T4 consent records: an export imports back after they were lost; importing it again doubles nothing', exportedCount > 0 && countLog() === exportedCount && new RegExp(`${exportedCount} added`).test(firstNotice) && new RegExp(`0 added, ${exportedCount} were already here`).test(await page.textContent('.notice')), `${exportedCount} | ${firstNotice}`);
+	check('T4 consent records (Tools): an export imports back after they were lost; importing it again doubles nothing', exportedCount > 0 && countLog() === exportedCount && new RegExp(`${exportedCount} added`).test(firstNotice) && new RegExp(`0 added, ${exportedCount} were already here`).test(await page.textContent('.notice')), `${exportedCount} | ${firstNotice}`);
 	fs.rmSync(logFile, { force: true });
 	wp('eval', `SCCM_Consent_Log::delete_all();`);
 

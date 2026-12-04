@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 </div>
 
 <div class="sccm-panel">
-	<h2><?php esc_html_e( 'Use these settings on another website', 'smart-cookie-consent-manager' ); ?></h2>
+	<h2><?php esc_html_e( 'Export / import settings', 'smart-cookie-consent-manager' ); ?></h2>
 	<p><?php esc_html_e( 'Export all settings and the cookie list to a file, then import it on another website that uses this plugin.', 'smart-cookie-consent-manager' ); ?></p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sccm-inline-form">
 		<?php SCCM_Admin::action_fields( 'export_settings' ); ?>
@@ -40,20 +40,29 @@ defined( 'ABSPATH' ) || exit;
 </div>
 
 <div class="sccm-panel" id="sccm-move-records">
-	<h2><?php esc_html_e( 'Keep consent records when a copy replaces this website', 'smart-cookie-consent-manager' ); ?></h2>
-	<p><?php esc_html_e( 'Copying a staging site over the live site also copies its database, so the consent records the live site collected in the meantime would be lost. To keep them:', 'smart-cookie-consent-manager' ); ?></p>
-	<ol>
-		<li><?php esc_html_e( 'On the live site, just before the copy: Consent Records → Export CSV (all records).', 'smart-cookie-consent-manager' ); ?></li>
-		<li><?php esc_html_e( 'Copy staging to live.', 'smart-cookie-consent-manager' ); ?></li>
-		<li><?php esc_html_e( 'On the live site: import that file here. Records already here are skipped, so nothing is doubled.', 'smart-cookie-consent-manager' ); ?></li>
-	</ol>
-	<p class="description"><?php esc_html_e( 'If your host lets you choose which database tables to copy, you can instead leave out the table ending in sccm_consent_log.', 'smart-cookie-consent-manager' ); ?></p>
+	<h2><?php esc_html_e( 'Export / import consent records', 'smart-cookie-consent-manager' ); ?></h2>
+	<p><?php esc_html_e( 'Export every consent record to a file, then import it on another copy of this website. Records already there are skipped, so nothing is doubled.', 'smart-cookie-consent-manager' ); ?></p>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sccm-inline-form">
+		<?php SCCM_Admin::action_fields( 'export_log' ); ?>
+		<button class="button"><?php esc_html_e( 'Export consent records', 'smart-cookie-consent-manager' ); ?></button>
+	</form>
 	<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sccm-import">
 		<?php SCCM_Admin::action_fields( 'import_log' ); ?>
 		<p><label for="sccm-import-log"><?php esc_html_e( 'Consent records file (.csv)', 'smart-cookie-consent-manager' ); ?></label><br>
 			<input type="file" id="sccm-import-log" name="import_file" accept=".csv,text/csv" required></p>
 		<button class="button"><?php esc_html_e( 'Import consent records', 'smart-cookie-consent-manager' ); ?></button>
 	</form>
+	<details class="sccm-details">
+		<summary><?php esc_html_e( 'Copying a staging site over this live site?', 'smart-cookie-consent-manager' ); ?></summary>
+		<p><?php esc_html_e( 'The copy replaces the database, so the records this site collected in the meantime would be lost. Keep them like this:', 'smart-cookie-consent-manager' ); ?></p>
+		<ol>
+			<li><?php esc_html_e( 'Make sure the staging site has this plugin version or newer.', 'smart-cookie-consent-manager' ); ?></li>
+			<li><?php esc_html_e( 'Here, just before the copy: Export consent records.', 'smart-cookie-consent-manager' ); ?></li>
+			<li><?php esc_html_e( 'Copy staging to live.', 'smart-cookie-consent-manager' ); ?></li>
+			<li><?php esc_html_e( 'Here again: import that file.', 'smart-cookie-consent-manager' ); ?></li>
+		</ol>
+		<p class="description"><?php esc_html_e( 'If your host lets you choose which database tables to copy, you can instead leave out the table ending in sccm_consent_log.', 'smart-cookie-consent-manager' ); ?></p>
+	</details>
 </div>
 
 <div class="sccm-panel">

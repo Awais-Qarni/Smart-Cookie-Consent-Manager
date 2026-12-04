@@ -92,6 +92,9 @@ a choice brings the banner back), and again later, centred, with a close button.
 - [ ] Admin list with search by consent ID or IP address (finds full, shortened and coded
       records), choice, banner version and date filters; CSV export; retention period
       with automatic purge.
+- [ ] Export / import of all records (Tools, 1.5.2): the CSV export imports on another copy of
+      the site (e.g. live records kept when staging is copied over live); every value checked,
+      records already there (same consent ID, time and choice) skipped.
 - [ ] Banner versions can be matched: Consent Records shows the current version, every version
       with records (start date, reason, count) and marks records of an older version.
 - [ ] Visitor can see their current choice, its date, their Consent ID (with a Copy button) and
@@ -99,11 +102,6 @@ a choice brings the banner back), and again later, centred, with a close button.
       event and available as `SCCM.getConsentId()`.
 
 ### 9. Cookie scanner
-- [ ] Visitor-side detection: browsers report **cookie** names that are not in the registry
-      (names only, never values; rate-limited; never from logged-in users; local storage is not
-      reported). An unknown cookie is listed only after enough different visitors
-      reported it within a period (settings, default 2 visitors within 14 days); at most 50
-      items wait for review. A known service cookie reported by browsers needs the same, and visitor reports never ask everyone again.
 - [ ] Server-side scan (scheduled + "Scan now"): fetches the planned pages (all pages of a small
       site; 40–80 for bigger ones: main pages first, then sub and sub-sub pages of every
       section), reads `Set-Cookie` headers and third-party scripts/iframes/fonts, matches the

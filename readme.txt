@@ -23,6 +23,7 @@ Smart Cookie Consent Manager adds a complete, self-hosted cookie consent system 
 * Automatic cookie policy list: [sccm_cookie_policy]
 * Works with page caching and optimisation plugins
 * Export/import settings to reuse them on other sites
+* Export/import consent records, e.g. to keep live records when a staging copy replaces the live site
 
 == Installation ==
 
@@ -42,7 +43,7 @@ Use `<script type="text/plain" data-sccm-category="analytics">…</script>`.
 == Changelog ==
 
 = 1.5.2 =
-* New: import consent records (Tools). Keeps the records a live site collected while a staging copy was changed: export them before copying staging over live, import them afterwards; records already there are skipped.
+* New: Tools → Export / import consent records. Keeps the records a live site collected while a staging copy was changed: export them before copying staging over live, import them afterwards; records already there are skipped.
 
 = 1.5.1 =
 * Fixed: a service that a WordPress plugin loads from its own script (GTranslate) was reported as "not loaded by your website".
