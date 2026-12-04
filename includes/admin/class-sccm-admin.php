@@ -487,10 +487,10 @@ class SCCM_Admin {
 	 * @param bool   $error Error flag.
 	 * @param array  $args  Extra args.
 	 */
-	private static function back( $tab, $msg, $error = false, array $args = array() ) {
+	private static function back( $tab, $msg, $error = false, array $args = array(), $anchor = '' ) {
 		self::flash( $msg, $error );
 		$args['sccm_notice'] = 1;
-		wp_safe_redirect( self::url( $tab, $args ) );
+		wp_safe_redirect( self::url( $tab, $args ) . ( $anchor ? '#' . rawurlencode( $anchor ) : '' ) );
 		exit;
 	}
 
@@ -908,21 +908,63 @@ class SCCM_Admin {
 	}
 
 	/**
-	 * Add consent records from a CSV export (upload), e.g. from the live site before a staging
-	 * copy replaces it. Records already here are skipped.
+	 * Add consent records from a CSV export (upload). Records already here are skipped. The
+	 * result is kept (who, when, which file, counts) and shown in Tools, so there is a lasting
+	 * trace of every import next to the records themselves.
 	 */
 	public static function handle_import_log() {
 		self::require_cap();
 		check_admin_referer( 'sccm_import_log' );
-		if ( empty( $_FILES['import_file']['tmp_name'] ) || ! is_uploaded_file( $_FILES['import_file']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			self::back( 'tools', __( 'Please choose a file.', 'smart-cookie-consent-manager' ), true );
+		$file = $_FILES['import_file'] ?? array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		if ( empty( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) {
+			$too_big = isset( $file['error'] ) && in_array( (int) $file['error'], array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true );
+			self::back( 'tools', $too_big ? self::upload_limit_note() : __( 'Please choose a file.', 'smart-cookie-consent-manager' ), true, array(), 'sccm-move-records' );
 		}
-		$result = SCCM_Consent_Log::import_csv( $_FILES['import_file']['tmp_name'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$result = SCCM_Consent_Log::import_csv( $file['tmp_name'] );
 		if ( is_wp_error( $result ) ) {
-			self::back( 'tools', $result->get_error_message(), true );
+			self::back( 'tools', $result->get_error_message(), true, array(), 'sccm-move-records' );
 		}
-		/* translators: 1: records added, 2: records already here, 3: lines not valid */
-		self::back( 'tools', sprintf( __( 'Consent records imported: %1$d added, %2$d were already here, %3$d not valid.', 'smart-cookie-consent-manager' ), $result['added'], $result['skipped'], $result['invalid'] ), $result['invalid'] > 0 && ! $result['added'] && ! $result['skipped'] );
+		$result['time'] = time();
+		$result['user'] = get_current_user_id();
+		$result['file'] = sanitize_file_name( wp_basename( (string) ( $file['name'] ?? '' ) ) );
+		update_option( 'sccm_last_import', $result, false );
+		/**
+		 * Fires after consent records were imported (Tools).
+		 *
+		 * @param array $result added, skipped, invalid, old, time, user, file.
+		 */
+		do_action( 'sccm_records_imported', $result );
+		self::back( 'tools', self::import_summary( $result ), ! $result['added'] && ! $result['skipped'], array(), 'sccm-move-records' );
+	}
+
+	/**
+	 * The result of a records import in one sentence.
+	 *
+	 * @param array $result added, skipped, invalid, old.
+	 * @return string
+	 */
+	public static function import_summary( array $result ) {
+		/* translators: 1: records added, 2: records that were already here */
+		$text = sprintf( __( 'Consent records imported: %1$d added, %2$d were already here.', 'smart-cookie-consent-manager' ), (int) $result['added'], (int) $result['skipped'] );
+		if ( ! empty( $result['old'] ) ) {
+			/* translators: %d: number of records */
+			$text .= ' ' . sprintf( __( '%d were older than your retention period and were not imported.', 'smart-cookie-consent-manager' ), (int) $result['old'] );
+		}
+		if ( ! empty( $result['invalid'] ) ) {
+			/* translators: %d: number of lines */
+			$text .= ' ' . sprintf( __( '%d line(s) were not valid and were left out.', 'smart-cookie-consent-manager' ), (int) $result['invalid'] );
+		}
+		return $text;
+	}
+
+	/**
+	 * The largest file this server accepts, as a sentence.
+	 *
+	 * @return string
+	 */
+	public static function upload_limit_note() {
+		/* translators: %s: size, e.g. 64 MB */
+		return sprintf( __( 'The file is larger than your server accepts (%s). Ask your host to raise the upload limit, or export a shorter period from Consent Records (date filter) and import the files one by one.', 'smart-cookie-consent-manager' ), size_format( wp_max_upload_size() ) );
 	}
 
 	/**

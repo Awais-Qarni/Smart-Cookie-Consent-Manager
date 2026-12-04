@@ -4,7 +4,19 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [1.5.2] - 2026-12-04
 ### Added
-- **Export / import consent records** (Tools, next to Export / import settings). Copying a staging site over the live site also copies its database, so the records the live site collected in the meantime were lost. Export them on the live site just before the copy, import the file afterwards: every value is checked, records already there (same consent ID, time and choice) are skipped, so nothing is doubled. The Tools tab explains the steps and that hosts which copy selected tables can leave out the `sccm_consent_log` table. Help, README and docs updated (stale mentions of visitor scanning removed).
+- **Export / import consent records** (Tools, next to Export / import settings), for any case in
+  which records would otherwise be lost: moving the website, restoring a backup, replacing it
+  with a copy. Records are evidence, so the import:
+  - checks every value like a visitor's record and leaves out (and counts) lines that are not valid;
+  - skips records already there (same consent ID, time and choice), so nothing is doubled;
+  - applies this website's privacy settings: full IP addresses are saved as set, records older
+    than the retention period are not imported;
+  - keeps the page address of a record from another domain, and marks imported records
+    ("imported" in Consent Records, new column `imported_at`, DB version 8, also in the CSV);
+  - stores in batches, so large files import in seconds also on hosts with a slow database;
+  - keeps a trace: Tools shows the last import (when, who, file, result); new action
+    `sccm_records_imported`.
+- Help, README and docs updated (stale mentions of visitor scanning removed).
 
 ## [1.5.1] - 2026-11-25
 ### Fixed

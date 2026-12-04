@@ -51,6 +51,7 @@ add_filter( 'sccm_services', function ( $services ) {
 | `sccm_cookie_list_changed` | — | A cookie visitors can see was added, edited or removed (not fired for cookies waiting for review). |
 | `sccm_assets_changed` | — | A plugin CSS/JS file got a new versioned copy (usually after an update). The plugin clears page caches on it. |
 | `sccm_cache_purged` | — | After the plugin cleared page caches (see `SCCM_Cache`). Clear any other cache (e.g. a CDN) here. |
+| `sccm_records_imported` | `array $result` | After consent records were imported in Tools: `added`, `skipped`, `invalid`, `old`, `time`, `user`, `file`. |
 
 The plugin clears the page caches of WP Engine, NitroPack, WP Rocket, LiteSpeed Cache, W3 Total
 Cache, WP Super Cache, WP Fastest Cache, SiteGround Speed Optimizer, Breeze and Hummingbird after

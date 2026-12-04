@@ -41,27 +41,44 @@ defined( 'ABSPATH' ) || exit;
 
 <div class="sccm-panel" id="sccm-move-records">
 	<h2><?php esc_html_e( 'Export / import consent records', 'smart-cookie-consent-manager' ); ?></h2>
-	<p><?php esc_html_e( 'Export every consent record to a file, then import it on another copy of this website. Records already there are skipped, so nothing is doubled.', 'smart-cookie-consent-manager' ); ?></p>
+	<p><?php esc_html_e( 'Export every consent record to a file, and import such a file to add its records to this website. Use it when records would otherwise be lost, for example when you move the website, restore a backup or replace it with a copy.', 'smart-cookie-consent-manager' ); ?></p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sccm-inline-form">
 		<?php SCCM_Admin::action_fields( 'export_log' ); ?>
 		<button class="button"><?php esc_html_e( 'Export consent records', 'smart-cookie-consent-manager' ); ?></button>
 	</form>
-	<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sccm-import">
+	<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sccm-import" data-sccm-busy="<?php esc_attr_e( 'Importing… please wait', 'smart-cookie-consent-manager' ); ?>">
 		<?php SCCM_Admin::action_fields( 'import_log' ); ?>
 		<p><label for="sccm-import-log"><?php esc_html_e( 'Consent records file (.csv)', 'smart-cookie-consent-manager' ); ?></label><br>
-			<input type="file" id="sccm-import-log" name="import_file" accept=".csv,text/csv" required></p>
+			<input type="file" id="sccm-import-log" name="import_file" accept=".csv,text/csv" required>
+			<?php /* translators: %s: size, e.g. 64 MB */ ?>
+			<span class="description"><?php echo esc_html( sprintf( __( 'Largest file: %s.', 'smart-cookie-consent-manager' ), size_format( wp_max_upload_size() ) ) ); ?></span></p>
 		<button class="button"><?php esc_html_e( 'Import consent records', 'smart-cookie-consent-manager' ); ?></button>
 	</form>
+	<?php $sccm_import = get_option( 'sccm_last_import' ); ?>
+	<?php if ( is_array( $sccm_import ) && ! empty( $sccm_import['time'] ) ) : ?>
+		<?php $sccm_user = get_userdata( (int) ( $sccm_import['user'] ?? 0 ) ); ?>
+		<p class="sccm-last-import">
+			<?php
+			printf(
+				/* translators: 1: date and time, 2: user name, 3: file name, 4: result sentence */
+				esc_html__( 'Last import: %1$s by %2$s (%3$s). %4$s', 'smart-cookie-consent-manager' ),
+				esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $sccm_import['time'] ) ),
+				esc_html( $sccm_user ? $sccm_user->display_name : __( 'a deleted user', 'smart-cookie-consent-manager' ) ),
+				esc_html( '' !== (string) ( $sccm_import['file'] ?? '' ) ? $sccm_import['file'] : __( 'file', 'smart-cookie-consent-manager' ) ),
+				esc_html( SCCM_Admin::import_summary( $sccm_import ) )
+			);
+			?>
+		</p>
+	<?php endif; ?>
 	<details class="sccm-details">
-		<summary><?php esc_html_e( 'Copying a staging site over this live site?', 'smart-cookie-consent-manager' ); ?></summary>
-		<p><?php esc_html_e( 'The copy replaces the database, so the records this site collected in the meantime would be lost. Keep them like this:', 'smart-cookie-consent-manager' ); ?></p>
-		<ol>
-			<li><?php esc_html_e( 'Make sure the staging site has this plugin version or newer.', 'smart-cookie-consent-manager' ); ?></li>
-			<li><?php esc_html_e( 'Here, just before the copy: Export consent records.', 'smart-cookie-consent-manager' ); ?></li>
-			<li><?php esc_html_e( 'Copy staging to live.', 'smart-cookie-consent-manager' ); ?></li>
-			<li><?php esc_html_e( 'Here again: import that file.', 'smart-cookie-consent-manager' ); ?></li>
-		</ol>
-		<p class="description"><?php esc_html_e( 'If your host lets you choose which database tables to copy, you can instead leave out the table ending in sccm_consent_log.', 'smart-cookie-consent-manager' ); ?></p>
+		<summary><?php esc_html_e( 'How the import treats records', 'smart-cookie-consent-manager' ); ?></summary>
+		<ul class="sccm-list">
+			<li><?php esc_html_e( 'Records already here (same consent ID, time and choice) are skipped, so importing a file twice doubles nothing.', 'smart-cookie-consent-manager' ); ?></li>
+			<li><?php esc_html_e( 'Every value is checked; lines that are not valid are left out and counted.', 'smart-cookie-consent-manager' ); ?></li>
+			<li><?php esc_html_e( 'This website\'s privacy settings apply: full IP addresses are saved as set under Settings → Consent records, and records older than the retention period are not imported.', 'smart-cookie-consent-manager' ); ?></li>
+			<li><?php esc_html_e( 'Imported records keep their original date and are marked "imported" in Consent Records, so they can always be told apart.', 'smart-cookie-consent-manager' ); ?></li>
+			<li><?php esc_html_e( 'To keep the records a website collects while a copy of it is prepared: export just before the copy replaces it, import right after.', 'smart-cookie-consent-manager' ); ?></li>
+		</ul>
 	</details>
 </div>
 

@@ -11,23 +11,32 @@ Anyone (human or AI) continuing the work should start from the latest "Next".
 - **Branch:** `feature/v1-build`, merged into `main` by pull request
 - **Phase:** 5b done (see `ROADMAP.md`); 1.3.0 admin redesign after production feedback
 - **Last updated:** 2026-12-04 (session 17)
-- **Tests:** unit 33, WP-CLI 262, visitor e2e 116, admin e2e 131, all passing on **MySQL 8.4
+- **Tests:** unit 33, WP-CLI 266, visitor e2e 116, admin e2e 132, all passing on **MySQL 8.4
   and MariaDB 11.4**, no PHP notices under WP_DEBUG; WordPress.org
   Plugin Check clean on the release files except the requested `mailto:` Author URI
 
 ---
 
-## 2026-12-04 — Session 17 (1.5.2: import consent records)
+## 2026-12-04 — Session 17 (1.5.2: export / import consent records)
 
-**Why:** the owner changes a staging copy and will copy it over live; consent records collected on
-live in the meantime would be lost.
+**Why:** records are lost when a site is replaced by a copy, moved or restored (the owner's case: a
+staging copy pushed over live).
 
-**Done:** `SCCM_Consent_Log::import_csv()` / `import_row()` read the CSV export (checked like
-visitor records, duplicates by consent ID + time + choice skipped, `csv_cell()` quote undone);
-`handle_import_log` + Tools panel with the 3 steps. Tests: WP-CLI 262 (import), admin e2e 131 (T4
-export → lost → import twice; X4 Subscriber 403).
+**Done:** Tools → Export / import consent records (next to settings). `SCCM_Consent_Log::import_csv()`
+/ `import_batch()` / `import_row()`: header check, every value checked (real UTC time, not in the
+future), duplicates skipped (consent ID + time + choice, also inside one file), this site's IP
+setting and retention applied, page of another domain kept (was emptied), `imported_at` (DB v8,
+also in the CSV), batches of 200. `sccm_last_import` shown in Tools; action `sccm_records_imported`;
+"Importing…" button state; upload limit shown. Records table marks imported rows. Help, README,
+readme.txt, FEATURES, ARCHITECTURE, HOOKS, AGENTS aligned; stale visitor-scanning text removed.
 
-**Next:** owner deploys 1.5.2 on live; before the staging push: export records on live, push, import.
+**Owner's staging test (copy live → staging, import live export):** staging showed 8 more records
+than live. Checked both exports: no duplicates; the 8 were stored on the staging site itself by its
+own visitors (staging copy made on 2026-11-24, records 510–538 there). The import found 0 doubled.
+Import showed its message there (709 rows, 7 s, one query per row then; now batched). Tests:
+unit 33, WP-CLI 266, visitor e2e 116, admin e2e 132.
+
+**Next:** owner merges PR #15 and installs 1.5.2.
 
 ---
 

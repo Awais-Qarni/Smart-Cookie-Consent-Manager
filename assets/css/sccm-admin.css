@@ -679,6 +679,13 @@
 	margin: 12px 0 20px;
 }
 
+.sccm-last-import {
+	background: #f6f7f7;
+	border-left: 4px solid #2271b1;
+	margin: 16px 0 0;
+	padding: 8px 12px;
+}
+
 /* A small "more about this" fold inside a panel (Tools). */
 .sccm-details {
 	margin-top: 16px;

@@ -52,7 +52,7 @@ includes/
   class-sccm-services.php          Library of known services (GA, GTM, Meta, YouTube…)
   class-sccm-blocker.php           Server-side HTML rewrite: blocks scripts/iframes/links
   class-sccm-frontend.php          Head boot script, config JSON, assets, Consent Mode default
-  class-sccm-consent-log.php       Consent records (DB table sccm_consent_log), CSV export / import
+  class-sccm-consent-log.php       Consent records (DB table sccm_consent_log), CSV export / import (Tools)
   class-sccm-rest.php              REST: /sccm/v1/consent (admin-ajax fallback), transport choice
   class-sccm-scanner.php           Server scan (cron) + "Scan now" in the admin's browser + email alerts
   class-sccm-report.php            Weekly consent report email (data, email, Monday schedule)

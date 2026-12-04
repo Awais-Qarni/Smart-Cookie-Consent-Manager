@@ -521,6 +521,9 @@ wp('eval', `foreach ( ${JSON.stringify(extra)} as $id ) { wp_delete_post( $id, t
 	await Promise.all([page.waitForNavigation(), page.click('button:has-text("Import consent records")')]);
 	check('T4 consent records (Tools): an export imports back after they were lost; importing it again doubles nothing', exportedCount > 0 && countLog() === exportedCount && new RegExp(`${exportedCount} added`).test(firstNotice) && new RegExp(`0 added, ${exportedCount} were already here`).test(await page.textContent('.notice')), `${exportedCount} | ${firstNotice}`);
 	fs.rmSync(logFile, { force: true });
+	const lastImport = await page.textContent('.sccm-last-import');
+	await page.goto(admin('records'));
+	check('T4 Tools keeps the last import (who, file, result); Consent Records marks imported records', /Last import: .* by .*sccm-import-log.csv.*0 added/.test(lastImport) && (await page.locator('.sccm-table-admin .sccm-pill', { hasText: 'imported' }).count()) === exportedCount, lastImport);
 	wp('eval', `SCCM_Consent_Log::delete_all();`);
 
 	await page.goto(admin('tools'));

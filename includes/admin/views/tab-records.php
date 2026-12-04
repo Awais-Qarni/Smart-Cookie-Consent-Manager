@@ -186,7 +186,13 @@ if ( is_array( $sccm_failure ) && time() - (int) $sccm_failure['time'] < WEEK_IN
 	<?php endif; ?>
 	<?php foreach ( $sccm_result['rows'] as $sccm_row ) : ?>
 		<tr>
-			<td><?php echo esc_html( $sccm_row['created_at'] ); ?></td>
+			<td>
+				<?php echo esc_html( $sccm_row['created_at'] ); ?>
+				<?php if ( ! empty( $sccm_row['imported_at'] ) ) : ?>
+					<?php /* translators: %s: date and time (UTC) */ ?>
+					<span class="sccm-pill sccm-pill--old" title="<?php echo esc_attr( sprintf( __( 'Imported from a file on %s (UTC). The date on the left is when the visitor made the choice.', 'smart-cookie-consent-manager' ), $sccm_row['imported_at'] ) ); ?>"><?php esc_html_e( 'imported', 'smart-cookie-consent-manager' ); ?></span>
+				<?php endif; ?>
+			</td>
 			<td><code><?php echo esc_html( $sccm_row['consent_id'] ); ?></code></td>
 			<td><?php echo esc_html( $sccm_choices[ $sccm_row['choice'] ] ?? $sccm_row['choice'] ); ?></td>
 			<td><?php echo esc_html( implode( ', ', array_map( array( 'SCCM_Categories', 'label' ), explode( ',', $sccm_row['categories'] ) ) ) ); ?></td>
